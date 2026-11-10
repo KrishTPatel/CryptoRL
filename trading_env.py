@@ -10,7 +10,17 @@ class CryptoTradingEnv(gym.Env):
 
     def __init__(self, data, initial_cash=10_000.0, fee=0.001, slippage=0.0005):
         super().__init__()
-        self.prices = pd.to_numeric(data['close'], errors='raise').to_numpy(dtype=np.float64)
+        if isinstance(data, dict):
+            close = data['close']
+        elif isinstance(data, pd.DataFrame):
+            close = data['close']
+        elif isinstance(data, np.ndarray):
+            close = data
+        else:
+            raise TypeError('data must be a pandas DataFrame, dict, or numpy array of close prices')
+
+        close_series = pd.to_numeric(close, errors='raise')
+        self.prices = close_series.to_numpy(dtype=np.float64) if hasattr(close_series, 'to_numpy') else np.asarray(close_series, dtype=np.float64)
         if len(self.prices) < 2 or not np.all(np.isfinite(self.prices)) or np.any(self.prices <= 0):
             raise ValueError('Need at least two positive, finite closing prices')
         self.initial_cash = float(initial_cash)
@@ -30,6 +40,12 @@ class CryptoTradingEnv(gym.Env):
         ret = 0.0 if self.i == 0 else price / self.prices[self.i - 1] - 1
         return np.array([ret, self.cash / value, self.btc * price / value,
                          1 - value / self.peak], dtype=np.float32)
+
+    def state_vector(self):
+        return self._obs().copy()
+
+    def reward_fn(self, before, after, new_peak, new_dd, previous_drawdown):
+        return 100 * np.log(after / before) - 2 * max(0, new_dd - previous_drawdown)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -59,7 +75,8 @@ class CryptoTradingEnv(gym.Env):
         after = self._value(next_price)
         new_peak = max(self.peak, after)
         new_dd = 1 - after / new_peak
-        reward = 100 * np.log(after / before) - 2 * max(0, new_dd - self.drawdown)
+        previous_drawdown = self.drawdown
+        reward = self.reward_fn(before, after, new_peak, new_dd, previous_drawdown)
         self.peak, self.drawdown = new_peak, new_dd
         terminated = self.i == len(self.prices) - 1
         return self._obs(), float(reward), terminated, False, {
