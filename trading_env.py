@@ -83,3 +83,9 @@ class CryptoTradingEnv(gym.Env):
             'portfolio_value': after, 'cash': self.cash, 'btc': self.btc,
             'price': next_price, 'drawdown': new_dd,
         }
+
+
+if __name__ == "__main__":
+    from live_prices import show_live_prices
+
+    show_live_prices()

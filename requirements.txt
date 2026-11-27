@@ -1,0 +1,5 @@
+numpy>=1.26
+pandas>=2.1
+gymnasium>=1.0
+matplotlib>=3.8
+websockets>=13
