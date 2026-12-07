@@ -1,0 +1,12 @@
+version,focus,evidence
+1,Frozen PPO,"51.70% net, 0.782 Sharpe on original 2022–25 test"
+2,Observations,No observation expansion promoted
+3,Reward shaping,Existing turnover penalty retained
+4,PPO settings,PPO250k reached 0.924 development Sharpe
+5,Action and duration,375k PPO fell to 0.821 Sharpe
+6,Architecture,"LSTM64 0.452 vs matched PPO 0.694"
+7,Data diversity,Bootstrap reached 0.777 at 100k and failed gates
+8,Alternative RL,TQC reached 0.824 and passed matched gates
+9,Predictive features,Forecast TQC 0.805 vs control 0.824
+10,Ensembles,Best pooled ensemble 0.900 vs PPO250k 0.924
+11,Locked 2026 evaluation,TQC 9.33% net and 0.670 Sharpe

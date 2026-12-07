@@ -1,0 +1,2 @@
+-r requirements-recurrent.txt
+-r requirements-dashboard.txt

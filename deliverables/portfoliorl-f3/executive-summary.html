@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Executive Summary</title><style>
+@page {size: A4; margin: 16mm 17mm 17mm}
+body{font:10pt/1.36 'Helvetica Neue',Arial,sans-serif;color:#18283a;margin:0}
+.sheet:not(:last-child){break-after:page}
+h1{font-size:31pt;line-height:1.12;margin:.4em 0 .9em;color:#193756}
+h2{font-size:18pt;border-bottom:1px solid #bad3d1;padding-bottom:5pt;margin:0 0 10pt}
+h3{font-size:12pt;margin:12pt 0 4pt}
+p{margin:0 0 6.5pt}
+a{color:#175787;text-decoration:none}
+img{display:block;max-width:100%;max-height:68mm;margin:7pt auto 3pt}
+img[alt="TQC allocation history"],img[alt="Eleven versions of PortfolioRL research"]{max-height:78mm}
+.sheet:first-child h1{max-width:153mm;margin-top:25mm}
+table{width:100%;border-collapse:collapse;margin:6pt 0 9pt;font-size:8.25pt;line-height:1.23}
+th,td{padding:3.2pt 4pt;text-align:left;border-bottom:1px solid #d1dce5}
+th{background:#eaf2f6;color:#16334e}
+tr:nth-child(even){background:#f7f9fb}
+ul,ol{padding-left:17pt}
+pre{background:#eef3f7;padding:7pt}
+code{font-size:8.5pt;word-break:break-word}
+em{color:#43566b;font-size:9pt}
+</style></head><body><section class="sheet"><h1>PortfolioRL executive summary</h1>
+<p><strong>Autonomous ETF portfolio management using deep reinforcement learning</strong></p>
+<p>PortfolioRL is an experimental paper-trading system that allocates among four ETFs and cash. It uses completed daily data and current holdings to request the next move. The simulator executes any request at the next eligible exchange open with explicit fees and slippage. The agent can choose to Hold without a mandatory waiting period.</p>
+<p><strong>Engineering outcome.</strong> Eleven versions investigated observation features, reward design, model architecture, replay-based algorithms, forecasting and ensembles. The audited registered ETF program includes 606 new training trajectories and 64,492,032 training decisions. The selected V8 TQC cohort uses three fixed seeds, 50 observations, twin quantile critics and a 100,000-transition replay buffer.</p>
+<h3>Locked 2026 evaluation · 229 XNYS sessions</h3>
+<table>
+<thead>
+<tr>
+<th>Cohort or benchmark</th>
+<th>Net return</th>
+<th>Sharpe</th>
+<th>Max drawdown</th>
+<th>Double cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1-frozen</td>
+<td>2.51%</td>
+<td>0.265</td>
+<td>14.97%</td>
+<td>2.36%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>6.03%</td>
+<td>0.457</td>
+<td>13.21%</td>
+<td>5.51%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>9.33%</td>
+<td>0.670</td>
+<td>11.73%</td>
+<td>8.31%</td>
+</tr>
+<tr>
+<td>SPY buy and hold</td>
+<td>7.67%</td>
+<td>0.603</td>
+<td>11.46%</td>
+<td>7.61%</td>
+</tr>
+</tbody>
+</table>
+<p>TQC passed all nine frozen challenger gates. The 95% paired interval for its Sharpe advantage over PPO250 was <strong>−0.359 to +0.776</strong>; the SPY interval also included zero. Three seeds used the same market period. Operational feature lookback overlapped the reserve, and the audit found no documented reserve-outcome optimization. The TQC recommendation is a post-test choice. Durable market outperformance remains unestablished.</p>
+<h3>Demonstrate the application</h3>
+<p>From the repository root, run <code>python scripts/run_app.py --offline</code> in the project environment and open localhost:8518. Use the recorded V11 prices, equity and trade markers to demonstrate the system without a market feed. The normal launcher opens separate $10,000 TQC paper sessions with delayed monitoring and a daily decision cadence. First decisions were queued during closed-market tests; live-session fill settlement remains unverified.</p>
+<p><a href="research-report.md">Research report</a> · <a href="technical-specification.md">Technical specification</a> · <a href="../../README.md">Repository README</a></p></section></body></html>

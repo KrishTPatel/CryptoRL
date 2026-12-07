@@ -1,0 +1,474 @@
+[
+  {
+    "number": 1,
+    "title": "Reinforcement learning feedback loop",
+    "png": "figures/01-reinforcement-learning-feedback-loop.png",
+    "svg": "figures/01-reinforcement-learning-feedback-loop.svg",
+    "sources": [
+      {
+        "path": "cryptorl/etf/env.py",
+        "sha256": "3a1d865fe5110b187a442ce9d84cb19d331d6f74b1fd52ff006265e1851d1bc2"
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "title": "PortfolioRL system architecture",
+    "png": "figures/02-portfoliorl-system-architecture.png",
+    "svg": "figures/02-portfoliorl-system-architecture.svg",
+    "sources": [
+      {
+        "path": "docs/final-portfoliorl.md",
+        "sha256": "13c830d3ae290fccc46df1c40d0900283a7c55aab8d538e84e334d85f2ece5a2"
+      },
+      {
+        "path": "portfoliorl/application/paper.py",
+        "sha256": "3d6292f9a64328c5575b6a423bc65ff49db66b877cf9f635f3924b3bb91101d8"
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Final TQC network architecture",
+    "png": "figures/03-final-tqc-network-architecture.png",
+    "svg": "figures/03-final-tqc-network-architecture.svg",
+    "sources": [
+      {
+        "path": "runs/etf_v8/development/runs/TQC-base-buffer100k/seed42-2019-21/settings.json",
+        "sha256": "0d7bbd7d47c11365a092feea79ed9dbbbd39ad213c0d423aca06264b48a3cd6a"
+      },
+      {
+        "path": "docs/final-portfoliorl.md",
+        "sha256": "13c830d3ae290fccc46df1c40d0900283a7c55aab8d538e84e334d85f2ece5a2"
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "title": "TQC at a glance",
+    "png": "figures/04-tqc-at-a-glance.png",
+    "svg": "figures/04-tqc-at-a-glance.svg",
+    "sources": [
+      {
+        "path": "portfoliorl/v8/training.py",
+        "sha256": "6de6de03d4af127310ec7877108ff40453fc0529cafa4c58a2880d740f7fc435"
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "title": "Observation and execution timeline",
+    "png": "figures/05-observation-and-execution-timeline.png",
+    "svg": "figures/05-observation-and-execution-timeline.svg",
+    "sources": [
+      {
+        "path": "cryptorl/etf/env.py",
+        "sha256": "3a1d865fe5110b187a442ce9d84cb19d331d6f74b1fd52ff006265e1851d1bc2"
+      },
+      {
+        "path": "runs/etf_v11/independent/frozen-protocol.json",
+        "sha256": "e103fe97ce90be412e2ed82b35e94f463a898b868e4d95b85cc74b230e60e052"
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "title": "Chronological data splits",
+    "png": "figures/06-chronological-data-splits.png",
+    "svg": "figures/06-chronological-data-splits.svg",
+    "sources": [
+      {
+        "path": "runs/etf/dataset.json",
+        "sha256": "850857e52284a48867d5e2b3dcd4c7b990056df50e7c2821dd442131bddac9b3"
+      },
+      {
+        "path": "portfoliorl/v2/protocol.py",
+        "sha256": "41d6e4dc6cb0cb6b28622746b0fdac9f44ad3ef8096f9592ff90829bb89b1877"
+      },
+      {
+        "path": "runs/etf_v11/independent/frozen-protocol.json",
+        "sha256": "e103fe97ce90be412e2ed82b35e94f463a898b868e4d95b85cc74b230e60e052"
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "title": "Eleven versions of PortfolioRL research",
+    "png": "figures/07-eleven-versions-of-portfoliorl-research.png",
+    "svg": "figures/07-eleven-versions-of-portfoliorl-research.svg",
+    "sources": [
+      {
+        "path": "source-data/progression.csv",
+        "sha256": "b670a36394d890664074d2221a54437a3dede848d1265c8b24c16fdb10923f22"
+      },
+      {
+        "path": "runs/etf_v2/development/research-results.md",
+        "sha256": "546d877f485bf1b89141240f02a1791dd500ed3b68a0498206c2e82897b1783d"
+      },
+      {
+        "path": "runs/etf_v3/development/research-results.md",
+        "sha256": "b4de2d4eca7ec0d07d3ae797f7a631a1a0a00c0ab533606add7d4c6fb7901ca5"
+      },
+      {
+        "path": "runs/etf_v4/development/research-results.md",
+        "sha256": "9271ca19b56aad438803cf6803283ca9eaf62c647daa5dd5b485313be0464a43"
+      },
+      {
+        "path": "runs/etf_v5/development/research-results.md",
+        "sha256": "ff740e5c8cf827f85211f88325fe2ac98a96019bc89980bf94408a0be7b95eeb"
+      },
+      {
+        "path": "runs/etf_v6/development/research-results.md",
+        "sha256": "972462cb10e4b645b755fa7fae29f628128148c8a84d2d5b1633988ac6a3ca2d"
+      },
+      {
+        "path": "runs/etf_v7/development/research-results.md",
+        "sha256": "a30b159800863fb2ad59c90799a017935c674308b8589fb1974870538cd077a7"
+      },
+      {
+        "path": "runs/etf_v8/development/research-results.md",
+        "sha256": "138b1b847bff2c3709e14941e0f05a86728a5f2ab591d35628d62717808b361f"
+      },
+      {
+        "path": "runs/etf_v9/development/research-results.md",
+        "sha256": "e707cb3eb9b8eccc555cacf0bcf8e889c8e03020caa8b705849dc094453ba014"
+      },
+      {
+        "path": "runs/etf_v10/development/research-results.md",
+        "sha256": "7c928bb2c277113188584e0b72fc04a2ffbb1a503affe8d00243c03319f4582d"
+      },
+      {
+        "path": "runs/etf/development/results.json",
+        "sha256": "8c285d749c08d8965c80d6b80d1ab5be5f242af020aa8f72230dd2a04f126f35"
+      },
+      {
+        "path": "runs/etf_v11/independent/research-results.md",
+        "sha256": "632c88b4f773a071a18b1eb62929751d533b331fae7f622419d0e3bbe28d11f9"
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "title": "Cumulative registered training decisions",
+    "png": "figures/08-cumulative-registered-training-decisions.png",
+    "svg": "figures/08-cumulative-registered-training-decisions.svg",
+    "sources": [
+      {
+        "path": "tables/research-workload.csv",
+        "sha256": "cd27fd9f66110969b7011fff64228b82d70944011175cf998adff31c452cc975"
+      },
+      {
+        "path": "source-data/training-ledger.csv",
+        "sha256": "0f6cc410ca26101c130da06a1bc51ea230463b9d2889929bfce3c279af52e9b9"
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "title": "V8 algorithm comparison at 100,352 decisions",
+    "png": "figures/09-v8-algorithm-comparison-at-100,352-decisions.png",
+    "svg": "figures/09-v8-algorithm-comparison-at-100,352-decisions.svg",
+    "sources": [
+      {
+        "path": "source-data/algorithm-development.csv",
+        "sha256": "333527990f85edeaeb428dfc62ef093b34c5c2dd62f900cb403d6526fa20aad7"
+      },
+      {
+        "path": "runs/etf_v8/development/results.json",
+        "sha256": "1219d1eda59cb8fed14d87eee00ed01819653a55e362779cb0da8f34472a7756"
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "title": "V11 portfolio equity",
+    "png": "figures/10-v11-portfolio-equity.png",
+    "svg": "figures/10-v11-portfolio-equity.svg",
+    "sources": [
+      {
+        "path": "source-data/daily-portfolio-trajectories.csv",
+        "sha256": "0591ff9f8cc616a163d0f6cea1e39abe6d42d5281cf44fbe96c035f5804cfd95"
+      },
+      {
+        "path": "runs/etf_v11/independent/financial-results.json",
+        "sha256": "e4f7930a396ec89242ae37876a19229214348448d038d24ddbc8ad57bf1151fc"
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "title": "V11 net return",
+    "png": "figures/11-v11-net-return.png",
+    "svg": "figures/11-v11-net-return.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "title": "V11 Sharpe",
+    "png": "figures/12-v11-sharpe.png",
+    "svg": "figures/12-v11-sharpe.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "title": "V11 maximum drawdown",
+    "png": "figures/13-v11-maximum-drawdown.png",
+    "svg": "figures/13-v11-maximum-drawdown.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "title": "V11 drawdown over time",
+    "png": "figures/14-v11-drawdown-over-time.png",
+    "svg": "figures/14-v11-drawdown-over-time.svg",
+    "sources": [
+      {
+        "path": "source-data/daily-portfolio-trajectories.csv",
+        "sha256": "0591ff9f8cc616a163d0f6cea1e39abe6d42d5281cf44fbe96c035f5804cfd95"
+      },
+      {
+        "path": "runs/etf_v11/independent/financial-results.json",
+        "sha256": "e4f7930a396ec89242ae37876a19229214348448d038d24ddbc8ad57bf1151fc"
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "title": "V11 transaction-cost sensitivity",
+    "png": "figures/15-v11-transaction-cost-sensitivity.png",
+    "svg": "figures/15-v11-transaction-cost-sensitivity.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "title": "TQC performance across three fixed seeds",
+    "png": "figures/16-tqc-performance-across-three-fixed-seeds.png",
+    "svg": "figures/16-tqc-performance-across-three-fixed-seeds.svg",
+    "sources": [
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "title": "TQC allocation history",
+    "png": "figures/17-tqc-allocation-history.png",
+    "svg": "figures/17-tqc-allocation-history.svg",
+    "sources": [
+      {
+        "path": "source-data/daily-portfolio-trajectories.csv",
+        "sha256": "0591ff9f8cc616a163d0f6cea1e39abe6d42d5281cf44fbe96c035f5804cfd95"
+      },
+      {
+        "path": "runs/etf_v11/independent/financial-results.json",
+        "sha256": "e4f7930a396ec89242ae37876a19229214348448d038d24ddbc8ad57bf1151fc"
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "title": "TQC cash exposure",
+    "png": "figures/18-tqc-cash-exposure.png",
+    "svg": "figures/18-tqc-cash-exposure.svg",
+    "sources": [
+      {
+        "path": "source-data/daily-portfolio-trajectories.csv",
+        "sha256": "0591ff9f8cc616a163d0f6cea1e39abe6d42d5281cf44fbe96c035f5804cfd95"
+      },
+      {
+        "path": "runs/etf_v11/independent/financial-results.json",
+        "sha256": "e4f7930a396ec89242ae37876a19229214348448d038d24ddbc8ad57bf1151fc"
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "title": "Executed ETF trades \u00b7 TQC seed 42",
+    "png": "figures/19-executed-etf-trades-\u00b7-tqc-seed-42.png",
+    "svg": "figures/19-executed-etf-trades-\u00b7-tqc-seed-42.svg",
+    "sources": [
+      {
+        "path": "source-data/daily-portfolio-trajectories.csv",
+        "sha256": "0591ff9f8cc616a163d0f6cea1e39abe6d42d5281cf44fbe96c035f5804cfd95"
+      },
+      {
+        "path": "runs/etf_v11/independent/financial-results.json",
+        "sha256": "e4f7930a396ec89242ae37876a19229214348448d038d24ddbc8ad57bf1151fc"
+      },
+      {
+        "path": "source-data/executed-trades.csv",
+        "sha256": "240c39440d547c1d769aff6ee91fb7965b93337a40ac224237e26f6cce32105c"
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "title": "Hold requests and realized settlement",
+    "png": "figures/20-hold-requests-and-realized-settlement.png",
+    "svg": "figures/20-hold-requests-and-realized-settlement.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "title": "V11 reconciled financial attribution",
+    "png": "figures/21-v11-reconciled-financial-attribution.png",
+    "svg": "figures/21-v11-reconciled-financial-attribution.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "title": "TQC allocation timing diagnostics",
+    "png": "figures/22-tqc-allocation-timing-diagnostics.png",
+    "svg": "figures/22-tqc-allocation-timing-diagnostics.svg",
+    "sources": [
+      {
+        "path": "tables/timing-comparisons.csv",
+        "sha256": "804e412289b896074e7dac62afcac4e9f867ee73cac6ae2f18327372a85fc2f3"
+      }
+    ]
+  },
+  {
+    "number": 23,
+    "title": "Paired 95% block-bootstrap intervals",
+    "png": "figures/23-paired-95%-block-bootstrap-intervals.png",
+    "svg": "figures/23-paired-95%-block-bootstrap-intervals.svg",
+    "sources": [
+      {
+        "path": "tables/paired-bootstrap-intervals.csv",
+        "sha256": "1cce5ce1d20064e633c6f1127975b35ae8beb888a349754bcb5bca4718990d9a"
+      },
+      {
+        "path": "runs/etf_v11/independent/paired-bootstrap.json",
+        "sha256": "cad16167a2a886de6c5285eb70945058a3a5c2cb00ad046799cf30fcdd3e333c"
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "title": "V11 risk and return at standard costs",
+    "png": "figures/24-v11-risk-and-return-at-standard-costs.png",
+    "svg": "figures/24-v11-risk-and-return-at-standard-costs.svg",
+    "sources": [
+      {
+        "path": "tables/v11-cohorts.csv",
+        "sha256": "37ae235cdcc277d4e604e018474538733e742e3b1cf363641ac6756f7ea2d14e"
+      },
+      {
+        "path": "tables/per-seed-cost-financials.csv",
+        "sha256": "c692ccc4e0dd8409782564692c914bf961b8cb16a449d2ba3f5a0e5768279fa8"
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "title": "Final application screenshot collection",
+    "png": "figures/25-final-application-screenshot-collection.png",
+    "svg": "figures/25-final-application-screenshot-collection.svg",
+    "sources": [
+      {
+        "path": "docs/screenshots/final/01-overview.png",
+        "sha256": "516004b93b2c7ac764409e46a574b5649ae5433060b12173d91e70689b912d05"
+      },
+      {
+        "path": "docs/screenshots/final/02-market-monitoring.png",
+        "sha256": "529ccd9f5c25ecf9d90b8fe448f9627e8581290e938704b0d8a43c14bec38ae6"
+      },
+      {
+        "path": "docs/screenshots/final/03-portfolio-allocation.png",
+        "sha256": "b67fa82810fa2caf52eacdd7aceeaed25d094aea22e2b220fcb428f6e67c4577"
+      },
+      {
+        "path": "docs/screenshots/final/04-model-decisions.png",
+        "sha256": "e42cbdd4871376ccc85bb6a466e12a1fd409ffe61af04640f09a5938ca0585b9"
+      },
+      {
+        "path": "docs/screenshots/final/05-historical-replay.png",
+        "sha256": "d42ce369583b4ac1110e28bf78d01d6d9999a3d7753936cb879369bd5bba77e0"
+      },
+      {
+        "path": "docs/screenshots/final/06-benchmark-comparison.png",
+        "sha256": "33f1f768b645a69b0d631e24c4e78405f624cffe100803306ad6070b2f554390"
+      },
+      {
+        "path": "docs/screenshots/final/07-research-results.png",
+        "sha256": "3bc1f62ec5c21772306b6144d2f9d9f85d82e6b3694333dc4fc9f901f96afe5e"
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "title": "Observation architecture",
+    "png": "figures/26-observation-architecture.png",
+    "svg": "figures/26-observation-architecture.svg",
+    "sources": [
+      {
+        "path": "cryptorl/etf/env.py",
+        "sha256": "3a1d865fe5110b187a442ce9d84cb19d331d6f74b1fd52ff006265e1851d1bc2"
+      },
+      {
+        "path": "portfoliorl/v2/features.py",
+        "sha256": "618a6231861e9a4d6f710b7944310d474418f7cfc69cde4c1b3f80caf26fb61f"
+      },
+      {
+        "path": "cryptorl/etf/frozen/feature_processor.py.snapshot",
+        "sha256": "74237ced4eab98564a9961e1ed81e235737ca4a0088eaa51853ea51859c83ad4"
+      }
+    ]
+  }
+]

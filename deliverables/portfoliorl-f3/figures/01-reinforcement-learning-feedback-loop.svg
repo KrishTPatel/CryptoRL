@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="800.39952pt" height="199.588727pt" viewBox="0 0 800.39952 199.588727" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-07T00:06:27.438214</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 199.588727 
+L 800.39952 199.588727 
+L 800.39952 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 34.709983 104.527478 
+L 195.839885 104.527478 
+Q 207.629878 104.527478 207.629878 102.724311 
+L 207.629878 76.277871 
+Q 207.629878 74.474705 195.839885 74.474705 
+L 34.709983 74.474705 
+Q 22.91999 74.474705 22.91999 76.277871 
+L 22.91999 102.724311 
+Q 22.91999 104.527478 34.709983 104.527478 
+z
+" clip-path="url(#p531cb08a5c)" style="fill: #e9eff8; stroke: #a4b5ca; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 228.851865 104.527478 
+L 389.981766 104.527478 
+Q 401.771759 104.527478 401.771759 102.724311 
+L 401.771759 76.277871 
+Q 401.771759 74.474705 389.981766 74.474705 
+L 228.851865 74.474705 
+Q 217.061872 74.474705 217.061872 76.277871 
+L 217.061872 102.724311 
+Q 217.061872 104.527478 228.851865 104.527478 
+z
+" clip-path="url(#p531cb08a5c)" style="fill: #eaf4f2; stroke: #a4b5ca; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 422.993746 104.527478 
+L 584.123648 104.527478 
+Q 595.91364 104.527478 595.91364 102.724311 
+L 595.91364 76.277871 
+Q 595.91364 74.474705 584.123648 74.474705 
+L 422.993746 74.474705 
+Q 411.203753 74.474705 411.203753 76.277871 
+L 411.203753 102.724311 
+Q 411.203753 104.527478 422.993746 104.527478 
+z
+" clip-path="url(#p531cb08a5c)" style="fill: #e9eff8; stroke: #a4b5ca; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 617.135628 104.527478 
+L 778.265529 104.527478 
+Q 790.055522 104.527478 790.055522 102.724311 
+L 790.055522 76.277871 
+Q 790.055522 74.474705 778.265529 74.474705 
+L 617.135628 74.474705 
+Q 605.345635 74.474705 605.345635 76.277871 
+L 605.345635 102.724311 
+Q 605.345635 104.527478 617.135628 104.527478 
+z
+" clip-path="url(#p531cb08a5c)" style="fill: #eaf4f2; stroke: #a4b5ca; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(73.53509 86.097771)">Completed close</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(65.026496 98.100505)">market and account</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 205.699612 89.501091 
+Q 210.380719 89.501091 213.384775 89.501091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 209.184775 87.401091 
+L 213.384775 89.501091 
+L 209.184775 91.601091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(295.034003 86.097771)">Policy</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(259.951972 98.100505)">target and intensity</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 399.841493 89.501091 
+Q 404.5226 89.501091 407.526656 89.501091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 403.326656 87.401091 
+L 407.526656 89.501091 
+L 403.326656 91.601091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(477.533697 86.09738)">Next-open</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(479.192291 98.100115)">execution</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 593.983375 89.501091 
+Q 598.664482 89.501091 601.668537 89.501091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 597.468537 87.401091 
+L 601.668537 89.501091 
+L 597.468537 91.601091 
+" style="fill: none; stroke: #687889; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(669.605266 86.097771)">Close mark</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #17283d" transform="translate(642.466203 98.100505)">reward and next state</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 530.380661 125.927809 
+Q 315.041296 264.497108 104.056488 114.152996 
+" style="fill: none; stroke: #00796b; stroke-linecap: round"/>
+    <path d="M 106.258251 118.300555 
+L 104.056488 114.152996 
+L 108.695592 114.880121 
+" style="fill: none; stroke: #00796b; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #17283d" x="691.019582" y="120.319558" transform="rotate(-0 691.019582 120.319558)">Reward and updated holdings feed the next observation</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17283d" x="7.2" y="18.597656" transform="rotate(-0 7.2 18.597656)">Reinforcement learning feedback loop</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p531cb08a5c">
+   <rect x="7.2" y="30.597656" width="785.99952" height="120.211092"/>
+  </clipPath>
+ </defs>
+</svg>

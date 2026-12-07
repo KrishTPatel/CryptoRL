@@ -1,0 +1,193 @@
+{
+  "frozen_snapshot_match": true,
+  "snapshot_digest_entries": 16312,
+  "original_official_paper_ledgers_match": true,
+  "v11_protocol_sha256": "e103fe97ce90be412e2ed82b35e94f463a898b868e4d95b85cc74b230e60e052",
+  "v11_financial_panel": {
+    "V1-frozen": 9,
+    "PPO250": 9,
+    "TQC100": 9,
+    "Cash": 3,
+    "SPY buy and hold": 3,
+    "QQQ buy and hold": 3,
+    "Equal buy and hold": 3,
+    "Monthly equal weight": 3,
+    "Monthly 60-40": 3,
+    "Monthly momentum": 3
+  },
+  "v11_headline_values_verified": {
+    "V1-frozen": [
+      "10251.32",
+      "2.51",
+      "0.265",
+      "14.97",
+      "2.36"
+    ],
+    "PPO250": [
+      "10602.86",
+      "6.03",
+      "0.457",
+      "13.21",
+      "5.51"
+    ],
+    "TQC100": [
+      "10932.89",
+      "9.33",
+      "0.670",
+      "11.73",
+      "8.31"
+    ],
+    "SPY buy and hold": [
+      "10766.58",
+      "7.67",
+      "0.603",
+      "11.46",
+      "7.61"
+    ]
+  },
+  "local_markdown_links_checked": 131,
+  "pdf_page_counts": {
+    "research-report": 21,
+    "executive-summary": 1,
+    "technical-specification": 1,
+    "research-progression": 2
+  },
+  "figures": {
+    "figures/01-reinforcement-learning-feedback-loop.png": {
+      "width": 2667,
+      "height": 687,
+      "dpi": 240
+    },
+    "figures/02-portfoliorl-system-architecture.png": {
+      "width": 2667,
+      "height": 663,
+      "dpi": 240
+    },
+    "figures/03-final-tqc-network-architecture.png": {
+      "width": 2667,
+      "height": 987,
+      "dpi": 240
+    },
+    "figures/04-tqc-at-a-glance.png": {
+      "width": 2667,
+      "height": 663,
+      "dpi": 240
+    },
+    "figures/05-observation-and-execution-timeline.png": {
+      "width": 2667,
+      "height": 663,
+      "dpi": 240
+    },
+    "figures/06-chronological-data-splits.png": {
+      "width": 2427,
+      "height": 819,
+      "dpi": 240
+    },
+    "figures/07-eleven-versions-of-portfoliorl-research.png": {
+      "width": 2667,
+      "height": 1467,
+      "dpi": 240
+    },
+    "figures/08-cumulative-registered-training-decisions.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/09-v8-algorithm-comparison-at-100,352-decisions.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/10-v11-portfolio-equity.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/11-v11-net-return.png": {
+      "width": 2427,
+      "height": 1227,
+      "dpi": 240
+    },
+    "figures/12-v11-sharpe.png": {
+      "width": 2427,
+      "height": 1227,
+      "dpi": 240
+    },
+    "figures/13-v11-maximum-drawdown.png": {
+      "width": 2427,
+      "height": 1227,
+      "dpi": 240
+    },
+    "figures/14-v11-drawdown-over-time.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/15-v11-transaction-cost-sensitivity.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/16-tqc-performance-across-three-fixed-seeds.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/17-tqc-allocation-history.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/18-tqc-cash-exposure.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/19-executed-etf-trades-\u00b7-tqc-seed-42.png": {
+      "width": 2667,
+      "height": 1467,
+      "dpi": 240
+    },
+    "figures/20-hold-requests-and-realized-settlement.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/21-v11-reconciled-financial-attribution.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/22-tqc-allocation-timing-diagnostics.png": {
+      "width": 2427,
+      "height": 1227,
+      "dpi": 240
+    },
+    "figures/23-paired-95%-block-bootstrap-intervals.png": {
+      "width": 2187,
+      "height": 843,
+      "dpi": 240
+    },
+    "figures/24-v11-risk-and-return-at-standard-costs.png": {
+      "width": 2427,
+      "height": 1131,
+      "dpi": 240
+    },
+    "figures/25-final-application-screenshot-collection.png": {
+      "width": 3585,
+      "height": 2427,
+      "dpi": 240
+    },
+    "figures/26-observation-architecture.png": {
+      "width": 2667,
+      "height": 663,
+      "dpi": 240
+    }
+  },
+  "automated_tests": {
+    "suite": "unittest discover -s tests",
+    "passed": 176,
+    "elapsed_seconds": 12.966,
+    "exit_status": 0
+  }
+}

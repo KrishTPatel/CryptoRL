@@ -1,0 +1,1055 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Research Report</title><style>
+@page {size: A4; margin: 16mm 17mm 17mm}
+body{font:10pt/1.36 'Helvetica Neue',Arial,sans-serif;color:#18283a;margin:0}
+.sheet:not(:last-child){break-after:page}
+h1{font-size:31pt;line-height:1.12;margin:.4em 0 .9em;color:#193756}
+h2{font-size:18pt;border-bottom:1px solid #bad3d1;padding-bottom:5pt;margin:0 0 10pt}
+h3{font-size:12pt;margin:12pt 0 4pt}
+p{margin:0 0 6.5pt}
+a{color:#175787;text-decoration:none}
+img{display:block;max-width:100%;max-height:68mm;margin:7pt auto 3pt}
+img[alt="TQC allocation history"],img[alt="Eleven versions of PortfolioRL research"]{max-height:78mm}
+.sheet:first-child h1{max-width:153mm;margin-top:25mm}
+table{width:100%;border-collapse:collapse;margin:6pt 0 9pt;font-size:8.25pt;line-height:1.23}
+th,td{padding:3.2pt 4pt;text-align:left;border-bottom:1px solid #d1dce5}
+th{background:#eaf2f6;color:#16334e}
+tr:nth-child(even){background:#f7f9fb}
+ul,ol{padding-left:17pt}
+pre{background:#eef3f7;padding:7pt}
+code{font-size:8.5pt;word-break:break-word}
+em{color:#43566b;font-size:9pt}
+</style></head><body><section class="sheet"><h1>PortfolioRL: Autonomous ETF Portfolio Management Using Deep Reinforcement Learning</h1>
+<p><strong>Engineering research report · Finalization F3 · December 7, 2026</strong></p>
+<p><strong>Evaluation scope</strong><br />
+SPY · QQQ · TLT · GLD · USD cash</p>
+<p><strong>Selected research configuration</strong><br />
+V8 Truncated Quantile Critics · 100,352 decisions · 100,000-transition replay buffer</p>
+<p><strong>Evaluation protocol</strong><br />
+Three prespecified seeds · 229 XNYS sessions · Three transaction-cost scenarios</p>
+<p><img alt="TQC at a glance" src="figures/04-tqc-at-a-glance.svg" /></p>
+<p><em>Figure 4. TQC at a glance. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p>The selected configuration is a post-test choice from the locked V11 panel. PortfolioRL is an experimental research and paper-trading system.</p></section><section class="sheet"><h2>Abstract</h2>
+<p>PortfolioRL investigates whether a reinforcement learning agent can manage a long-only ETF portfolio while accounting for its current holdings, transaction costs and the option to wait. The system allocates among SPY, QQQ, TLT, GLD and cash. It observes completed daily market bars and portfolio state, requests a target allocation and rebalance intensity, and settles simulated trades at the next eligible exchange open. A turnover-penalized net-equity growth reward links the learning objective to financial accounting.</p>
+<p>Eleven research versions tested feature construction, reward design, training schedules, allocation representations, neural architectures, training diversity, alternative algorithms, predictive inputs and ensembles. The final locked panel compared the original frozen PPO, a longer-trained PPO, and a Truncated Quantile Critics (TQC) cohort. On 229 XNYS sessions in 2026, TQC averaged 9.33% net return, 0.670 annualized Sharpe and 11.73% maximum drawdown across three prespecified seeds. It passed all nine challenger gates. Its paired 95% Sharpe-difference interval against longer-trained PPO was −0.359 to +0.776. The interval against SPY also included zero. The selected model is a post-test choice. A short, shared market path and documented prior operational lookback overlap constrain inference about durable performance. The deliverables preserve actual trajectories, source data and a reproducible analysis without retraining.</p>
+<h2>Contents</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th style="text-align: right;">Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Introduction and engineering objectives</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>2. Reinforcement learning in PortfolioRL</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>3. Financial environment and execution</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>4. Observation space</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>5. Portfolio state and action transform</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>6. Reward and the economics of waiting</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>7. From PPO to off-policy learning</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td>8. Final TQC architecture and objective</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>9. Training, evaluation and promotion</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>10. V1–V11 development record</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>10.1–10.4 Observation, reward and PPO controls</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>10.5–10.8 Action design, diversity and alternative algorithms</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>10.9–10.11 Predictive inputs, ensembles and the locked test</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>11. Independent evaluation design and results</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td>12. Per-seed outcomes and statistical interpretation</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td>13. Chronology, operational overlap and cost sensitivity</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td>14. Learned patience and portfolio behavior</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td>15. Exposure-matched timing and attribution</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>16. Live paper application and demonstration</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>17. Limitations and future research</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>18. Reproducibility and protected artifacts</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>Appendix A. Audited cumulative workload</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Appendix B. Implementation provenance and references</td>
+<td style="text-align: right;">21</td>
+</tr>
+</tbody>
+</table></section><section class="sheet"><h2>1. Introduction and engineering objectives</h2>
+<p>A portfolio allocator acts on a changing inventory. Buying an ETF today changes tomorrow's weights, available cash and potential costs. A forecast of tomorrow's return can inform this decision, but the forecast alone leaves open how much to buy, which existing positions to sell and whether the trade is worth paying for. PortfolioRL expresses those choices as a sequential control problem.</p>
+<p>Reinforcement learning differs from supervised forecasting in the signal used for learning. A supervised trend or return model fits labeled outcomes. A reinforcement learning policy learns from the rewards generated by an action sequence inside an environment. The policy can still use prediction-like market features, but it is optimized against the portfolio outcome and the actions that produced it. An engineering objective of this project was to preserve auditable state, execution and replay so that any financial claim could be traced to an actual simulated ledger.</p>
+<p><strong>Research objectives.</strong> Establish a reproducible baseline, test whether a more expressive policy survives realistic costs, determine whether the policy can wait without an imposed schedule, and separate useful allocation behavior from favorable evaluation exposure. A valid engineering result can coexist with inconclusive financial evidence.</p>
+<p>The project began with Bitcoin research and later moved to a multi-asset ETF portfolio. The ETF setting introduces a meaningful choice between equities, Treasuries, gold and cash, alongside an exchange calendar and overnight execution gap. The Bitcoin work remains a separate archived research lineage. This report and the workload audit concern the ETF program.</p>
+<h2>2. Reinforcement learning in PortfolioRL</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Project implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent and environment</td>
+<td>A learned actor submits an action. The exchange-calendar simulator computes fills, costs and the next valuation.</td>
+</tr>
+<tr>
+<td>State and observation</td>
+<td>The environment carries holdings, cash, price history and accounting state. The actor receives the specified 50-field observation, a partial view of the market.</td>
+</tr>
+<tr>
+<td>Action and policy</td>
+<td>The actor maps its observation to six allocation and intensity signals. The simulator maps these to a legal portfolio request.</td>
+</tr>
+<tr>
+<td>Reward and return</td>
+<td>Each step delivers penalized net log growth. The critic estimates discounted future rewards, with return ∑ γᵏrₜ₊ₖ.</td>
+</tr>
+<tr>
+<td>Episode</td>
+<td>TQC trains on 252-decision windows sampled within the eligible historical training fold. Evaluation runs the registered calendar continuously.</td>
+</tr>
+<tr>
+<td>Exploration and exploitation</td>
+<td>The TQC training actor samples a stochastic policy, including initial random exploration before learning. The registered financial evaluation takes the deterministic policy output.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Reinforcement learning feedback loop" src="figures/01-reinforcement-learning-feedback-loop.svg" /></p>
+<p><em>Figure 1. Reinforcement learning feedback loop. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>3. Financial environment and execution</h2>
+<p><strong>Table 1. Portfolio sleeves.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sleeve</th>
+<th>Economic exposure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPY</td>
+<td>US large-cap equity exposure through the S&amp;P 500</td>
+</tr>
+<tr>
+<td>QQQ</td>
+<td>Nasdaq-100 exposure with a different concentration profile</td>
+</tr>
+<tr>
+<td>TLT</td>
+<td>Long-duration US Treasury bonds</td>
+</tr>
+<tr>
+<td>GLD</td>
+<td>Gold exposure</td>
+</tr>
+<tr>
+<td>USD</td>
+<td>Cash with zero simulated yield</td>
+</tr>
+</tbody>
+</table>
+<p>Each evaluation policy and benchmark starts with $10,000. The environment permits fractional adjusted-price units and forbids negative cash, short positions and leverage. Asset prices use the registered adjustment convention for historical corporate actions. The XNYS calendar defines valid sessions, including holidays and closures. Market monitoring can refresh between decisions, while the policy evaluates completed daily information.</p>
+<p><strong>Accounting.</strong> At the next eligible open, the environment marks existing holdings at the open, computes desired changes, sells first and clips total buys to available cash after costs. A buy is priced above the reference open and a sale below it. Standard costs are a <strong>2.5 bp commission on fill notional</strong> and <strong>2.5 bp adverse slippage on the reference price</strong>; zero and double costs are separate frozen conditions. Equity at the session close is cash plus the marked value of all units. Drawdown is 1 − equity ÷ running peak, with starting capital included in the peak.</p>
+<p>The next-open rule makes the action use only information available at the prior close. A signal that depends on the completed close cannot be filled at that same close in this simulator. The gap between the close and next open remains an economic risk; evaluating at a later open avoids same-bar execution leakage without eliminating other possible sources of leakage.</p>
+<p><img alt="Observation and execution timeline" src="figures/05-observation-and-execution-timeline.svg" /></p>
+<p><em>Figure 5. Observation and execution timeline. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p>Benchmark cash remains uninvested. SPY, QQQ and equal-weight buy-and-hold portfolios enter once; monthly equal weight and monthly 60/40 rebalance at month boundaries. The 60/40 allocation is SPY/TLT. Monthly momentum selects up to two ETFs with positive trailing 60-session returns and weights those selected equally. These rules use the same accounting and execution clock.</p></section><section class="sheet"><h2>4. Observation space</h2>
+<p>The <a href="tables/observation-inputs.csv">indexed 50-field dictionary</a> enumerates each feature. The 50 inputs are four ordered blocks of ten market fields (SPY, QQQ, TLT, GLD), followed by ten portfolio fields. Let Cₜ and Vₜ be the current completed close and volume, and rₜ = Cₜ/Cₜ₋₁ − 1. <strong>Each of the 40 market fields</strong> is standardized using that field's training-fold mean and population standard deviation, subject to the recorded floor. The actor receives the ten portfolio inputs in the native units described on the next page.</p>
+<p><strong>Table 2. Ten market features repeated in order for each ETF</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Formula, units and exact lookback</th>
+<th>Financial purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>return1</td>
+<td>Cₜ/Cₜ₋₁ − 1; fraction; 1 session</td>
+<td>Most recent move</td>
+</tr>
+<tr>
+<td>return5</td>
+<td>Cₜ/Cₜ₋₅ − 1; fraction; 5 sessions</td>
+<td>Weekly-scale momentum</td>
+</tr>
+<tr>
+<td>return20</td>
+<td>Cₜ/Cₜ₋₂₀ − 1; fraction; 20 sessions</td>
+<td>Monthly-scale momentum</td>
+</tr>
+<tr>
+<td>return60</td>
+<td>Cₜ/Cₜ₋₆₀ − 1; fraction; 60 sessions</td>
+<td>Medium-horizon trend</td>
+</tr>
+<tr>
+<td>sma20</td>
+<td>Cₜ/mean(Cₜ₋₁₉…Cₜ) − 1; fraction; 20 closes</td>
+<td>Price versus trailing mean</td>
+</tr>
+<tr>
+<td>rsi14</td>
+<td>Mean positive close change ÷ mean absolute change; 14 changes; ratio 0–1 (0.5 if flat)</td>
+<td>Directional balance</td>
+</tr>
+<tr>
+<td>macd_hist</td>
+<td>(EMA₁₂ − EMA₂₆ − EMA₉(MACD))/Cₜ; fraction; bounded windows of 5 spans, 174 closes overall</td>
+<td>Trend acceleration</td>
+</tr>
+<tr>
+<td>vol20</td>
+<td>Sample standard deviation of 20 daily returns; daily return fraction; 21 closes</td>
+<td>Current realized risk</td>
+</tr>
+<tr>
+<td>rel_volume20</td>
+<td>Vₜ/mean(Vₜ₋₁₉…Vₜ) − 1; fraction; 20 sessions including current volume</td>
+<td>Relative trading activity</td>
+</tr>
+<tr>
+<td>relative_strength20</td>
+<td>Asset return20 minus the mean of the four ETF return20 values; fraction; 20 sessions</td>
+<td>Cross-asset momentum</td>
+</tr>
+</tbody>
+</table>
+<p>The EMA uses weights proportional to (1 − 2/(span + 1))ᵏ within its bounded trailing history. No future close or volume enters a trailing feature. The registered development simulator uses a 252-session common warm-up before fitting fold moments. V11 supplies 320 contiguous pre-reserve observations to seed indicators; normalizer parameters remain frozen. Architecture and feature definitions can be verified in <a href="../../cryptorl/etf/env.py">the ETF environment</a>, <a href="../../cryptorl/etf/frozen/feature_processor.py.snapshot">feature implementation</a> and <a href="../../portfoliorl/v2/features.py">fold-aware observation code</a>.</p>
+<p><img alt="Observation architecture" src="figures/26-observation-architecture.svg" /></p>
+<p><em>Figure 26. Observation architecture. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>5. Portfolio state and action transform</h2>
+<p><strong>Table 3. Ten unstandardized portfolio inputs</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Definition, units and lookback</th>
+<th>Financial purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPY weight</td>
+<td>SPY units × completed close / equity; fraction; current</td>
+<td>Broad equity inventory</td>
+</tr>
+<tr>
+<td>QQQ weight</td>
+<td>QQQ units × completed close / equity; fraction; current</td>
+<td>Nasdaq equity inventory</td>
+</tr>
+<tr>
+<td>TLT weight</td>
+<td>TLT units × completed close / equity; fraction; current</td>
+<td>Treasury inventory</td>
+</tr>
+<tr>
+<td>GLD weight</td>
+<td>GLD units × completed close / equity; fraction; current</td>
+<td>Gold inventory</td>
+</tr>
+<tr>
+<td>Cash weight</td>
+<td>Cash/equity; fraction; current</td>
+<td>Buying capacity</td>
+</tr>
+<tr>
+<td>Log growth</td>
+<td>ln(equity/$10,000); log ratio; since episode start</td>
+<td>Progress from starting capital</td>
+</tr>
+<tr>
+<td>Drawdown</td>
+<td>1 − equity/peak; fraction; running history</td>
+<td>Loss relative to the account high</td>
+</tr>
+<tr>
+<td>Recent turnover</td>
+<td>0.9 × previous field + 0.1 × gross traded notional/pretrade equity; fraction; recursive</td>
+<td>Recent execution intensity</td>
+</tr>
+<tr>
+<td>Recent cost</td>
+<td>0.9 × previous field + 0.1 × session execution cost/pretrade equity; fraction; recursive</td>
+<td>Recent execution drag</td>
+</tr>
+<tr>
+<td>Trade age</td>
+<td>min(sessions since last fill, 252)/252; ratio; capped at 252</td>
+<td>Time since execution</td>
+</tr>
+</tbody>
+</table>
+<p>Let the actor's bounded deterministic output be a ∈ [−1,1]⁶. TQC uses the tanh of its Gaussian mean at inference. The simulator projects the first five coordinates to the probability simplex. The resulting target has wᵢ* = max(aᵢ − θ, 0), where θ is chosen so Σwᵢ* = 1. The sixth coordinate becomes intensity u = max(0, a₆). At the open the requested trade in ETF j, before costs and cash scaling, is u × (pretrade equity × target weightⱼ − opening value of current holdingsⱼ).</p>
+<p>At <strong>u = 0</strong>, every requested trade is exactly zero, even if the target changes. At <strong>u = 1</strong>, the request closes the full gap, subject to affordable execution. Interior values request a partial rebalance. No cooldown or trade quota enforces waiting. A positive intensity may still yield no actual fill when the requested notional is negligible or unavailable after cash scaling.</p>
+<p><strong>Hypothetical allocation.</strong> Suppose opening weights are 40% SPY, 20% QQQ, 10% TLT, 5% GLD and 25% cash. Bounded signals (0.60, 0.30, 0.10, 0.10, 0.40, 0.50) project to (0.50, 0.20, 0, 0, 0.30) because θ = 0.10. With 50% intensity and $10,000 opening equity, the requests before costs are buy $500 SPY, sell $500 TLT, sell $250 GLD and leave QQQ unchanged. The resulting requested cash share is 27.5%, before expenses.</p></section><section class="sheet"><h2>6. Reward and the economics of waiting</h2>
+<p><strong>Reward.</strong> rₜ = 100 ln(Eₜ₊₁/Eₜ) − 0.1152814100828903 × Tₜ. Here E is marked portfolio equity and T is gross traded reference notional divided by opening equity before fills. The factor of 100 makes log changes comparable in scale to percentage points. Commission and slippage already reduce equity. The additional turnover term is an explicit learning preference against trading volume, and it is not debited again from the cash ledger. The selected configuration has zero drawdown penalty and no relative-market penalty. Drawdown enters the observation and evaluation.</p>
+<p><strong>Table 4. Hypothetical one-session rewards</strong></p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Inputs</th>
+<th style="text-align: right;">Reward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profitable growth</td>
+<td>$10,000 → $10,100 net; no turnover</td>
+<td style="text-align: right;">+0.995033</td>
+</tr>
+<tr>
+<td>Unprofitable growth</td>
+<td>$10,000 → $9,900 net; no turnover</td>
+<td style="text-align: right;">−1.005034</td>
+</tr>
+<tr>
+<td>Rebalance with costs</td>
+<td>$10,000 open and prior equity; $2,000 buy at 2.5 bp slippage plus 2.5 bp commission; $10,020 value before approximately $1.000125 execution drag</td>
+<td style="text-align: right;">+0.166762</td>
+</tr>
+<tr>
+<td>Exact Hold</td>
+<td>No orders; existing position moves from $10,000 to $10,040</td>
+<td style="text-align: right;">+0.399202</td>
+</tr>
+</tbody>
+</table>
+<p>In the rebalance example, $10,018.999875 is net ending equity. Gross turnover is 0.20, yielding a penalty around 0.023056. With a flat book a Hold gives zero reward. With losing holdings a Hold can deliver a negative reward. Waiting carries the ordinary market exposure already on the books and earns no direct reward bonus.</p>
+<p>This construction encourages the agent to trade only when expected gains justify both realized costs and the turnover penalty. It does not ensure that the policy can predict those gains. An overly strong penalty can produce a passive or cash-only allocator, which is why promotion checks consider both financial results and cash collapse.</p>
+<h2>7. From PPO to off-policy learning</h2>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Learning and replay</th>
+<th>Actor and value estimate</th>
+<th>Relevant trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PPO</td>
+<td>On-policy rollout batches, reused for a limited number of epochs</td>
+<td>Stochastic actor and scalar state-value critic</td>
+<td>Ratio clipping stabilizes updates; older experience is not replayed</td>
+</tr>
+<tr>
+<td>SAC</td>
+<td>Off-policy replay</td>
+<td>Entropy-regularized stochastic actor and two scalar state–action critics</td>
+<td>Replay increases reuse; the smaller critic discourages optimistic targets</td>
+</tr>
+<tr>
+<td>TD3</td>
+<td>Off-policy replay</td>
+<td>Deterministic actor, twin scalar critics, added exploration noise</td>
+<td>Delayed actor updates and smoothed targets reduce error sensitivity</td>
+</tr>
+<tr>
+<td>TQC</td>
+<td>Off-policy replay</td>
+<td>Squashed Gaussian actor and multiple distributional critics</td>
+<td>High predicted quantiles are removed before target regression</td>
+</tr>
+</tbody>
+</table>
+<p>Algorithm efficiency means optimizer work and interaction work can move in opposite directions. PPO obtains fresh samples and makes multiple passes on each rollout. Off-policy methods can draw many inexpensive batches from old transitions but call several optimizers. Equal interaction budgets are not equal compute budgets. [1–5]</p></section><section class="sheet"><h2>8. Final TQC architecture and objective</h2>
+<p><img alt="Final TQC network architecture" src="figures/03-final-tqc-network-architecture.svg" /></p>
+<p><em>Figure 3. Final TQC network architecture. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p><strong>Architecture.</strong> The actor has 50 inputs, two 64-unit tanh layers, six means and six log standard deviations, for <strong>8,204 parameters</strong>. Each critic receives the 50-state observation and six-action concatenation. Each uses 64 × 64 tanh layers and 15 quantile outputs, with <strong>8,783 parameters</strong> per critic. The total is <strong>25,770 trainable network weights</strong> plus one separately optimized entropy-temperature scalar. Two target critics add 17,566 copied weights, excluded from trainable counts.</p>
+<p>TQC trains the critics to estimate quantiles of a return distribution. For quantile level τ and residual δ between a target sample and a critic estimate, the quantile Huber loss is proportional to |τ − 1[δ &lt; 0]| multiplied by the Huber penalty. Underestimation and overestimation receive different weights at different quantiles. The 30 predicted target quantiles from the two critics are sorted, and the highest four are discarded. The surviving 26 enter the bootstrapped target with the entropy correction. Excluding unusually high target estimates is a learning safeguard against optimistic value estimation, rather than a portfolio drawdown constraint.</p>
+<p>The actor minimizes the sampled objective α log π(a|s) − average online critic estimate Q(s,a). The replay buffer stores historical state, action, reward and next-state transitions. Random batches support off-policy learning, with a slowly updated target critic: target ← (1 − τ) target + τ online. The trained actor alone is required for deterministic daily inference. [5,7]</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Locked value</th>
+<th>Setting</th>
+<th>Locked value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decisions per seed</td>
+<td>100,352</td>
+<td>Seeds</td>
+<td>42, 123, 456</td>
+</tr>
+<tr>
+<td>Replay capacity</td>
+<td>100,000</td>
+<td>Batch</td>
+<td>128</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>0.0003</td>
+<td>Discount γ</td>
+<td>0.995</td>
+</tr>
+<tr>
+<td>Adam</td>
+<td>β₁=0.9, β₂=0.999, ε=10⁻⁸</td>
+<td>Polyak τ</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>Learning start</td>
+<td>2,048 decisions</td>
+<td>Update frequency</td>
+<td>One gradient cycle per four decisions</td>
+</tr>
+<tr>
+<td>Target update</td>
+<td>Every gradient cycle</td>
+<td>Entropy</td>
+<td>auto_0.1, target −6</td>
+</tr>
+<tr>
+<td>Gradient cycles</td>
+<td>24,576 per trained policy</td>
+<td>Quantiles dropped</td>
+<td>Two per critic, four of the merged 30</td>
+</tr>
+</tbody>
+</table></section><section class="sheet"><h2>9. Training, evaluation and promotion</h2>
+<p><img alt="Chronological data splits" src="figures/06-chronological-data-splits.svg" /></p>
+<p><em>Figure 6. Chronological data splits. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p>V1 trained on adjusted ETF history beginning January 4, 2010. The three development folds evaluate 2015–2016, 2017–2018 and 2019–2021 using earlier observations for each training split. The preferred PPO250k and promoted TQC100k checkpoints in the final panel were trained through December 31, 2018. The three original frozen PPO checkpoints were registered at 25,000 and completed at 25,088 decisions. V7 separately tested expanded time coverage and synthetic block paths; those observations did not enter the final candidate models.</p>
+<p>V1's original frozen 2022–2025 evaluation returned <strong>51.70% net and 0.782 Sharpe</strong> for the PPO cohort. It remains a consumed earlier evaluation. Development experiments inspected overlapping chronological histories repeatedly. Some studies nominated candidates on 2015–2018 and checked 2019–2021 separately within the phase. That did not restore external independence to the later development fold.</p>
+<p><strong>Promotion.</strong> Registered challenger gates combine mean Sharpe improvement of at least 0.10, no CAGR deterioration, wins in at least two chronological blocks and two seeds, thresholds relative to monthly momentum for Sharpe and CAGR, drawdown limits, double-cost Sharpe improvement of at least 0.05, and a cash-collapse exclusion. Later phases retained this logic while matching the reference and budget to the research question. The V11 PPO250 reference has its separately registered benchmark hurdle. Checkpoint choice and seed registration were frozen before V11 evaluation.</p>
+<p><strong>Continuation.</strong> Early PPO phases saved at rollout boundaries. V4 demonstrated bitwise parameter and Adam-state equivalence for exact same-seed continuation and tracked where ordinary reload differed. Later off-policy work verified the replay buffer, sampling and RNG state, targets and temperature during continuation. Multiple checkpoints from one run represent cumulative work.</p>
+<h2>10. V1–V11 development record</h2>
+<p>All figures in the progression section are development outcomes unless the evaluation window is named explicitly. Candidate labels and exact experiment settings are recorded in the phase archives. A favorable return, faster convergence or higher single-seed Sharpe by itself was insufficient for promotion.</p></section><section class="sheet"><h2>10.1–10.4 Observation, reward and PPO controls</h2>
+<h3>V1 · Original PPO baseline</h3>
+<p><strong>Question and hypothesis.</strong> Could a cost-aware continuous policy make useful, infrequent ETF adjustments? PPO used target allocation and intensity over the four ETFs and cash. Reward variants and seeds were compared during development, then the frozen B cohort entered the original 2022–2025 holdout. The registered frozen cohort averaged 51.70% net, 50.49% at double costs and 0.782 Sharpe. Monthly momentum was stronger on that holdout. <strong>Decision:</strong> retain the frozen PPO baseline and its reproducible ledger, with evidence of viable simulated mechanics and no established superiority.</p>
+<h3>V2 · Observation optimization</h3>
+<p><strong>Question and hypothesis.</strong> Would richer momentum, relative strength, regime or portfolio inputs help a matched PPO agent? Expanded observation groups competed against the original observation at the same budgets, folds and seeds. At 50,176 decisions, momentum group M reached 0.724 Sharpe against 0.694 for Control. The All group raised net return to 33.50% versus 25.99%, with lower Sharpe of 0.599. <strong>Decision:</strong> no promotion. Added context and realized return gains did not consistently improve risk-adjusted outcomes.</p>
+<h3>V3 · Reward optimization</h3>
+<p><strong>Question and hypothesis.</strong> Could additional penalties improve economic behavior beyond a simple turnover coefficient? The search compared downside, variance and other growth-sensitive variants on matched chronological slices and replayed three cost scenarios. An early seed-42 combination reached 1.066 Sharpe at 25k and fell to 0.455 at 50k. The V0.5+L1 finalist achieved 7.69% drawdown against 13.60% for Control while holding 62.44% cash versus 32.92%. <strong>Decision:</strong> no promotion; retain the turnover reward. Suppressing volatility through cash exposure can fail the broader performance requirements.</p>
+<h3>V4 · PPO hyperparameter optimization</h3>
+<p><strong>Question and hypothesis.</strong> Could a better optimization schedule improve generalization at matched interaction counts? The study varied rates, discount/GAE behavior, epochs and other training settings across the existing folds, and ran uninterrupted and resumed controls. The E-epochs-20 challenger averaged 0.899 versus 0.694 at 100,352 decisions, with fold gaps −0.039, +0.842 and −0.190. PPO250k reached 0.924 across nine archived cells. <strong>Decision:</strong> no challenger promotion. The longer incumbent became the strongest overall development reference; mean uplift concentrated in one fold could not replace consistency.</p>
+<p><a href="../../runs/etf/development/results.json">Original V1 development inventory</a> · <a href="../../runs/etf_v2/development/research-results.md">V2 report</a> · <a href="../../runs/etf_v3/development/research-results.md">V3 report</a> · <a href="../../runs/etf_v4/development/research-results.md">V4 report</a></p></section><section class="sheet"><h2>10.5–10.8 Action design, diversity and alternative algorithms</h2>
+<h3>V5 · Action space and training duration</h3>
+<p><strong>Question and hypothesis.</strong> Could a dedicated Hold gate or allocation-delta representation improve patience, and would longer training help the incumbent? The study compared incremental, gated, transfer and stick-breaking requests with matched controls and evaluated an exact continuation of PPO250k. PPO375k increased return to 45.93% from 41.98% but reduced Sharpe to 0.821 from 0.924 and worsened its weakest fold. <strong>Decision:</strong> retain PPO250k and the original action mapping. Extra interaction and an explicit gate were insufficient.</p>
+<h3>V6 · Neural network architecture</h3>
+<p><strong>Question and hypothesis.</strong> Could parameter sharing or recurrent memory improve learning from correlated ETFs? Compact feedforward, pooled/attention and recurrent policies were screened, with near-parameter-matched comparisons and exact recurrent resumption. Confirmed LSTM64 achieved 0.452 Sharpe versus 0.694 for Control, despite a slightly higher net return. <strong>Decision:</strong> no promotion. More capacity, recurrence and L2 regularization did not provide a durable development advantage.</p>
+<h3>V7 · Training data diversity</h3>
+<p><strong>Question and hypothesis.</strong> Would earlier actual ETF history, varied starting states or block-resampled paths improve robustness? V7 added 1,289 verified pre-2010 sessions, compared sampling and transfer strategies, and advanced a 60-session bootstrap using roughly half synthetic training. It reached 0.777 Sharpe at 100k versus 0.694 and a stronger worst fold, but returned 29.16% versus 34.18%. At 250k it fell to 0.791 versus 0.924. <strong>Decision:</strong> no promotion. Added unique dates and lower turnover were insufficient on the locked criteria.</p>
+<h3>V8 · Alternative reinforcement learning algorithms</h3>
+<p><strong>Question and hypothesis.</strong> Could off-policy critics and replay extract more from the same interaction budget? SAC, TD3 and TQC used the same observation, reward and settlement mechanics with their own verified training code. At 100,352 decisions, SAC reached 0.856 versus PPO's 0.694 but missed fold consistency. TQC with a 100,000-transition buffer reached 0.824 and cleared all nine matched-budget gates; at 250,880 it fell to 0.677. The TD3 screen had three cells, fewer than the confirmed nine-cell cohorts. <strong>Decision:</strong> promote TQC100k on matched development evidence while retaining PPO250k as the overall development reference.</p>
+<p><img alt="V8 algorithm comparison at 100,352 decisions" src="figures/09-v8-algorithm-comparison-at-100,352-decisions.svg" /></p>
+<p><em>Figure 9. V8 algorithm comparison at 100,352 decisions. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>10.9–10.11 Predictive inputs, ensembles and the locked test</h2>
+<h3>V9 · Hybrid predictive reinforcement learning</h3>
+<p><strong>Question and hypothesis.</strong> Would a separate causal model supply useful risk context to the allocator? Purged chronological validation admitted only the probability of a 20-session loss above 5%. Adding four ETF probabilities to TQC gave 0.805 Sharpe versus 0.824 for standard TQC. A matched zero-input retrain reached 0.837. PPO with the same predictions reached 0.766 versus 0.694 at the shorter budget, below the required uplift. <strong>Decision:</strong> no promotion. Input-expansion controls and inference ablations did not establish forecast value.</p>
+<h3>V10 · Ensemble optimization</h3>
+<p><strong>Question and hypothesis.</strong> Could multiple independently trained seeds or algorithms reduce estimation noise? Eighteen configurations combined deterministic proposed weights or deltas through one ledger. The highest all-fold Sharpe was 0.900 for 25% PPO250k / 75% TQC100k, versus 0.924 for PPO250k. Its return was 44.09%, and double-cost return was 42.18%, yet it missed five promotion gates. <strong>Decision:</strong> no ensemble promoted, and adaptive weighting was not triggered. The added policy count and inference cost did not establish improved portfolio quality.</p>
+<h3>V11 · Independent evaluation</h3>
+<p><strong>Question and hypothesis.</strong> Would the locked TQC promotion survive comparison on a strategy-unscored calendar? The panel held the original frozen PPO cohort, PPO250k and TQC100k fixed, then replayed all three seeds and causal benchmarks in three cost scenarios. TQC's 9.33% mean net return and 0.670 Sharpe led the panel. It cleared all nine challenger gates against the longer PPO reference. <strong>Decision:</strong> select TQC for final research presentation as a disclosed post-test choice. The paired intervals do not establish statistical superiority.</p>
+<p><img alt="Eleven versions of PortfolioRL research" src="figures/07-eleven-versions-of-portfoliorl-research.svg" /></p>
+<p><em>Figure 7. Eleven versions of PortfolioRL research. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p><a href="research-progression.md">Phase-by-phase progression with links</a></p></section><section class="sheet"><h2>11. Independent evaluation design and results</h2>
+<p>The V11 protocol froze checkpoints, seeds, benchmarks, costs, evaluation dates and statistical rules before the first financial replay. The 229 XNYS sessions run <strong>January 2–November 30, 2026</strong>. All nine candidate artifacts were trained through December 31, 2018. Original frozen V1 uses its original environment and normalizer; PPO250 and TQC100 share the modern Control observation environment, while their budgets and optimization algorithms differ. The comparison therefore does not isolate a pure algorithm effect across the entire panel.</p>
+<p>V11 replayed nine policies and seven registered benchmarks at three cost levels, yielding <strong>48 paths</strong> and <strong>10,992 daily evaluation decisions</strong>. All positions start in cash. Tables report the arithmetic mean of seed-specific metrics for the model cohorts. One benchmark path represents each rule. Equity curves average contemporaneous seed balances for visualization; this is not a portfolio that trades the seed average.</p>
+<p><strong>Table 5. Complete registered panel at standard cost, with zero and double-cost net returns</strong></p>
+<table>
+<thead>
+<tr>
+<th>Cohort or benchmark</th>
+<th>Ending equity</th>
+<th>Zero net</th>
+<th>Std net</th>
+<th>Double net</th>
+<th>Sharpe</th>
+<th>Max DD</th>
+<th>Ann. vol.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1-frozen</td>
+<td>$10,251.32</td>
+<td>2.66%</td>
+<td>2.51%</td>
+<td>2.36%</td>
+<td>0.265</td>
+<td>14.97%</td>
+<td>15.24%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>$10,602.86</td>
+<td>6.55%</td>
+<td>6.03%</td>
+<td>5.51%</td>
+<td>0.457</td>
+<td>13.21%</td>
+<td>17.35%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>$10,932.89</td>
+<td>10.36%</td>
+<td>9.33%</td>
+<td>8.31%</td>
+<td>0.670</td>
+<td>11.73%</td>
+<td>16.88%</td>
+</tr>
+<tr>
+<td>Cash</td>
+<td>$10,000.00</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>0.00%</td>
+<td>—</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>SPY buy and hold</td>
+<td>$10,766.58</td>
+<td>7.72%</td>
+<td>7.67%</td>
+<td>7.61%</td>
+<td>0.603</td>
+<td>11.46%</td>
+<td>15.46%</td>
+</tr>
+<tr>
+<td>QQQ buy and hold</td>
+<td>$10,645.12</td>
+<td>6.50%</td>
+<td>6.45%</td>
+<td>6.40%</td>
+<td>0.405</td>
+<td>19.90%</td>
+<td>24.26%</td>
+</tr>
+<tr>
+<td>Equal buy and hold</td>
+<td>$9,841.25</td>
+<td>-1.54%</td>
+<td>-1.59%</td>
+<td>-1.64%</td>
+<td>-0.035</td>
+<td>13.11%</td>
+<td>15.57%</td>
+</tr>
+<tr>
+<td>Monthly equal weight</td>
+<td>$9,894.16</td>
+<td>-0.99%</td>
+<td>-1.06%</td>
+<td>-1.13%</td>
+<td>-0.001</td>
+<td>12.79%</td>
+<td>15.24%</td>
+</tr>
+<tr>
+<td>Monthly 60-40</td>
+<td>$10,355.44</td>
+<td>3.62%</td>
+<td>3.55%</td>
+<td>3.49%</td>
+<td>0.412</td>
+<td>6.73%</td>
+<td>10.71%</td>
+</tr>
+<tr>
+<td>Monthly momentum</td>
+<td>$10,257.69</td>
+<td>2.94%</td>
+<td>2.58%</td>
+<td>2.21%</td>
+<td>0.248</td>
+<td>12.99%</td>
+<td>17.53%</td>
+</tr>
+</tbody>
+</table>
+<p>The highest observed net return and Sharpe belong to TQC100k. SPY buy and hold has slightly lower maximum drawdown (11.46% versus 11.73%) and lower annualized volatility (15.46% versus 16.88%). TQC therefore led on the primary observed return and risk-adjusted reporting measures while differing from SPY in risk and implementation burden.</p>
+<p><img alt="V11 portfolio equity" src="figures/10-v11-portfolio-equity.svg" /></p>
+<p><em>Figure 10. V11 portfolio equity. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>12. Per-seed outcomes and statistical interpretation</h2>
+<p><strong>Table 6. All prespecified model seeds at standard cost</strong></p>
+<table>
+<thead>
+<tr>
+<th>Cohort</th>
+<th>Seed</th>
+<th>Ending equity</th>
+<th>Net</th>
+<th>Sharpe</th>
+<th>CAGR</th>
+<th>Sortino</th>
+<th>Max DD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1-frozen</td>
+<td>42</td>
+<td>$10,411.41</td>
+<td>4.11%</td>
+<td>0.396</td>
+<td>4.54%</td>
+<td>0.574</td>
+<td>11.69%</td>
+</tr>
+<tr>
+<td>V1-frozen</td>
+<td>123</td>
+<td>$10,172.34</td>
+<td>1.72%</td>
+<td>0.194</td>
+<td>1.90%</td>
+<td>0.272</td>
+<td>18.51%</td>
+</tr>
+<tr>
+<td>V1-frozen</td>
+<td>456</td>
+<td>$10,170.22</td>
+<td>1.70%</td>
+<td>0.204</td>
+<td>1.87%</td>
+<td>0.280</td>
+<td>14.71%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>42</td>
+<td>$10,468.16</td>
+<td>4.68%</td>
+<td>0.418</td>
+<td>5.16%</td>
+<td>0.602</td>
+<td>9.65%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>123</td>
+<td>$10,717.71</td>
+<td>7.18%</td>
+<td>0.513</td>
+<td>7.93%</td>
+<td>0.727</td>
+<td>15.12%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>456</td>
+<td>$10,622.71</td>
+<td>6.23%</td>
+<td>0.440</td>
+<td>6.87%</td>
+<td>0.626</td>
+<td>14.86%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>42</td>
+<td>$10,674.44</td>
+<td>6.74%</td>
+<td>0.519</td>
+<td>7.45%</td>
+<td>0.770</td>
+<td>10.85%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>123</td>
+<td>$11,206.84</td>
+<td>12.07%</td>
+<td>0.876</td>
+<td>13.36%</td>
+<td>1.310</td>
+<td>8.99%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>456</td>
+<td>$10,917.38</td>
+<td>9.17%</td>
+<td>0.616</td>
+<td>10.14%</td>
+<td>0.866</td>
+<td>15.34%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Metric definitions.</strong> Net return is ending equity divided by starting equity minus one. CAGR annualizes that ratio with exponent 252/n, and 229 sessions warrants caution when interpreting annualization. Annualized volatility uses the population standard deviation of simple daily returns times √252. Sharpe uses mean daily return divided by this daily volatility times √252, with zero cash return. Sortino divides the annualized mean by the root mean square of negative-only daily returns with zero as the return target. Maximum drawdown is the largest peak-to-current percentage loss. Zero denominators remain undefined. Cost sensitivity measures the resulting change across separate replays, including any cost-induced changes in subsequent policy state. [6]</p>
+<p><strong>Uncertainty.</strong> The frozen procedure uses 5,000 bootstrap resamples built from circular 20-session blocks with aligned indices across the policies and comparison paths and reports central 95% empirical intervals. A seed is not an independent market history. Pairing retains shared daily market conditions and contiguous blocks retain some temporal dependence. Neither removes sample uncertainty or makes the chosen blocked interval a guarantee.</p>
+<p>TQC's Sharpe difference over PPO250 is <strong>+0.214</strong>, interval <strong>−0.359 to +0.776</strong>. Against SPY the observed difference is approximately <strong>+0.067</strong>, interval <strong>−0.584 to +0.655</strong>. Both include zero. Passing predefined financial gates is an observed within-protocol outcome; the broader statistical inference remains inconclusive.</p>
+<p><img alt="Paired 95% block-bootstrap intervals" src="figures/23-paired-95%-block-bootstrap-intervals.svg" /></p>
+<p><em>Figure 23. Paired 95% block-bootstrap intervals. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>13. Chronology, operational overlap and cost sensitivity</h2>
+<p><strong>Eligibility.</strong> The asset payload and original reserve manifest matched their sealed digests. Each ETF supplied the exact 229 eligible sessions, corporate-action and calendar checks passed, and the pre-reserve prefix was verified. All final candidate training and normalization ended in 2018. The original PPO paper application requests trailing completed history; that operational feature lookback overlaps the 2026 period. The audit found no documented use of reserve outcomes to train, tune or choose the V11 roster. The appropriate description is independent of documented model optimization, with operational data overlap. All V11 outcomes are now known and the reserve is consumed for model selection.</p>
+<p><strong>Success interpretation.</strong> TQC met all nine challenger gates against PPO250. PPO250 met its separate registered benchmark criteria. Original frozen V1 partially met its benchmarks. The final engineering project chooses TQC after inspecting this locked panel. A future prospective window is required to evaluate that choice independently.</p>
+<p><strong>Cost sensitivity.</strong> TQC's mean return moved from 10.36% at zero costs to 9.33% at standard costs and 8.31% at double costs. PPO250 went from 6.55% to 6.03% to 5.51%. SPY's return moved from 7.72% to 7.67% to 7.61% with one initial entry. Higher-turnover agents incur greater modeled drag. Doubling stylized costs is a sensitivity experiment, not evidence of realistic fill quality. A policy can choose different future actions as costs change cash and holdings.</p>
+<p><img alt="V11 transaction-cost sensitivity" src="figures/15-v11-transaction-cost-sensitivity.svg" /></p>
+<p><em>Figure 15. V11 transaction-cost sensitivity. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p><a href="../../runs/etf_v11/independent/eligibility-audit.json">Eligibility audit</a> · <a href="../../runs/etf_v11/independent/price-integrity-audit.json">Price integrity</a> · <a href="../../runs/etf_v11/independent/success-criteria.json">Frozen gates</a></p></section><section class="sheet"><h2>14. Learned patience and portfolio behavior</h2>
+<p>Exact Hold means the requested rebalance fraction equals zero. A no-fill is an execution observation, so it may also occur after a positive intensity signal. Rebalances count sessions with any executed trade; a rebalance may have multiple legs. Consecutive rebalance frequency counts adjacent sessions where both had fills. The refractory behavior is a property of the recorded actor and settlement path, with no imposed cooldown.</p>
+<p><strong>Table 7. Mean behavior across three prespecified seeds at standard costs</strong></p>
+<table>
+<thead>
+<tr>
+<th>Cohort</th>
+<th>Hold</th>
+<th>No fill</th>
+<th>Active/no fill</th>
+<th>Fills/session</th>
+<th>Consecutive fills</th>
+<th>Mean gap</th>
+<th>Mean max Hold</th>
+<th>Turnover</th>
+<th>Cash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1-frozen</td>
+<td>86.03%</td>
+<td>86.03%</td>
+<td>0.00%</td>
+<td>13.97%</td>
+<td>7.60%</td>
+<td>7.4 d</td>
+<td>71.0 d</td>
+<td>2.92×</td>
+<td>28.14%</td>
+</tr>
+<tr>
+<td>PPO250</td>
+<td>81.08%</td>
+<td>81.08%</td>
+<td>0.00%</td>
+<td>18.92%</td>
+<td>11.70%</td>
+<td>7.0 d</td>
+<td>69.3 d</td>
+<td>9.81×</td>
+<td>5.71%</td>
+</tr>
+<tr>
+<td>TQC100</td>
+<td>74.24%</td>
+<td>74.24%</td>
+<td>0.00%</td>
+<td>25.76%</td>
+<td>14.18%</td>
+<td>3.9 d</td>
+<td>40.0 d</td>
+<td>18.99×</td>
+<td>18.55%</td>
+</tr>
+</tbody>
+</table>
+<p>Original frozen PPO held more often than PPO250 or TQC on this reserve path. TQC held exactly on roughly three quarters of sessions but still rebalanced more often than the PPO cohorts and incurred higher turnover. This is concrete evidence that the policy can choose to wait; forecast belief, conviction or any other internal intention is not directly measured by a zero intensity output.</p>
+<p>The allocation history records end-of-day weights and cash exposure after simulated fills and subsequent price movements. Different weights can therefore arise from returns even on a Hold. The figures report actual marked weights averaged across three seed paths; the execution marker chart uses fixed seed 42 and recorded prices, not inferred entry points.</p>
+<p><img alt="TQC allocation history" src="figures/17-tqc-allocation-history.svg" /></p>
+<p><em>Figure 17. TQC allocation history. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p><a href="source-data/daily-portfolio-trajectories.csv">Asset allocation history and dated marks</a> · <a href="source-data/executed-trades.csv">Executed fills</a></p></section><section class="sheet"><h2>15. Exposure-matched timing and attribution</h2>
+<p>Static exposure matching picks a portfolio to approximate the policy's realized exposure over the evaluation window; monthly exposure matching reapplies a matching policy monthly. They are deliberately retrospective comparisons because the exposure target uses the realized path. Risk matching changes exposure to target policy volatility. Delayed and shuffled tests apply recorded requests to altered times. They preserve the audit trail of requests without treating those counterfactual sequences as choices the actor freely made.</p>
+<p><strong>Table 8. TQC timing diagnostics, cohort means at standard costs</strong></p>
+<table>
+<thead>
+<tr>
+<th>TQC replay</th>
+<th>Sharpe</th>
+<th>Net return</th>
+<th>Turnover</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual policy</td>
+<td>0.670</td>
+<td>9.33%</td>
+<td>18.99×</td>
+</tr>
+<tr>
+<td>static exposure</td>
+<td>0.302</td>
+<td>3.22%</td>
+<td>0.80×</td>
+</tr>
+<tr>
+<td>monthly exposure</td>
+<td>0.350</td>
+<td>3.86%</td>
+<td>1.02×</td>
+</tr>
+<tr>
+<td>static risk matched</td>
+<td>0.318</td>
+<td>3.72%</td>
+<td>0.90×</td>
+</tr>
+<tr>
+<td>delay 1</td>
+<td>0.474</td>
+<td>6.11%</td>
+<td>18.99×</td>
+</tr>
+<tr>
+<td>delay 5</td>
+<td>0.372</td>
+<td>4.81%</td>
+<td>18.39×</td>
+</tr>
+<tr>
+<td>shuffle 117</td>
+<td>0.068</td>
+<td>-0.47%</td>
+<td>26.02×</td>
+</tr>
+<tr>
+<td>shuffle 371</td>
+<td>0.171</td>
+<td>1.44%</td>
+<td>24.66×</td>
+</tr>
+<tr>
+<td>shuffle 812</td>
+<td>0.098</td>
+<td>0.29%</td>
+<td>24.31×</td>
+</tr>
+</tbody>
+</table>
+<p>In the observed reserve path, TQC led its own static and monthly exposure-matched portfolios and its one-session delay. Differences from shuffled or delayed results can reflect execution, costs, cash and changing exposure as well as timing. Those checks supply evidence consistent with useful timing on the observed path. They do not establish causal or long-lived timing skill.</p>
+<p><strong>Attribution.</strong> A daily asset contribution is pre-trade holdings times the overnight price move plus post-trade holdings times the intraday move. Fees and slippage are negative contributions, and cash earns zero in this simulator. The total reconciles daily changes and ending equity. TQC's positive QQQ and GLD contributions materially supported the observed path; that attribution identifies where dollars accrued, not whether the decision rule timed those exposures successfully.</p>
+<p><img alt="V11 reconciled financial attribution" src="figures/21-v11-reconciled-financial-attribution.svg" /></p>
+<p><em>Figure 21. V11 reconciled financial attribution. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>16. Live paper application and demonstration</h2>
+<p><img alt="PortfolioRL system architecture" src="figures/02-portfoliorl-system-architecture.svg" /></p>
+<p><em>Figure 2. PortfolioRL system architecture. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p>
+<p>The default launcher runs the TQC daily engine and Streamlit on localhost port 8518. It verifies all three inventory records against the locked V11 digest. Market monitoring collects timestamped delayed quotes. Policy inference requires separately verified completed bars and waits for the registered post-close eligibility check. The engine queues an order for the next XNYS opening session, records simulated opening fills after verified session bars arrive, and marks positions at the close. There is no brokerage connectivity.</p>
+<p>Each seed began a genuine new paper session with <strong>$10,000 cash and no imported positions, gains or fills</strong>. F1–F2 smoke testing verified public bars, monitoring data and queued first TQC decisions. The market was closed, so live-session fill settlement could not be verified. Persistent per-account locks, binding checks and atomic ledger writes support restart recovery and duplicate-request prevention. A missing queued action does not create a historical trade to make the demo entertaining.</p>
+<p>The offline demo reads all 48 verified V11 replay archives without calling the market provider. It supports strategy, seed, cost and asset selection, a date slider and adjustable playback, plus actual recorded fills and benchmark curves. Its equity comes from V11 simulations. Live paper balances are a separate ledger.</p>
+<pre><code class="language-bash">source .venv/bin/activate
+python scripts/run_app.py
+python scripts/run_app.py --offline
+</code></pre>
+<p><a href="figures/screenshots/">Actual application screenshots</a> · <a href="../../docs/final-portfoliorl.md">Application architecture and account lifecycle</a></p></section><section class="sheet"><h2>17. Limitations and future research</h2>
+<p><strong>Evidence window.</strong> The 229-session reserve covers less than one trading year. Rates, equity correlations, gold behavior and drawdowns can change across regimes. The evaluated seeds see the same dates, and rapidly explored development ideas all used related folds. The paired block bootstrap reflects some serial dependence but cannot create independent future market regimes. No claim of statistically established superiority follows from this work.</p>
+<p><strong>Scope and accounting.</strong> Four liquid US-listed ETF instruments are a limited portfolio universe. A fixed 2.5 bp fee and slippage assumption provides a controlled comparison, not a liquidity, market impact, order-book or tax model. Fractional units and vendor dividend adjustments aid comparability but differ from a live broker's position constraints and execution. No real trading was attempted.</p>
+<p><strong>Selection and operations.</strong> TQC was picked after scoring the locked 2026 panel. The reserve and decision rules are preserved, the evaluation window is consumed, and replay remains separate from live paper activity. The operational feature-lookback overlap should travel with any description of the holdout. Market closure during final app smoke tests leaves live-session fill settlement unverified.</p>
+<p><strong>Future protocol.</strong> A prospective study could freeze the selected actor, a stronger benchmark family, execution assumptions and success thresholds before observing a genuinely new window. Independent stress conditions could vary spread and liquidity under prespecified scenarios. A future operating test could observe genuinely new paper fills and recovery through real provider delays. None of these steps is implemented here.</p>
+<h2>18. Reproducibility and protected artifacts</h2>
+<p>The report uses saved experiment manifests, checkpoint metadata, financial records and replay trajectories. It never reloads reserve market prices or runs the consumed evaluation. The exact V11 frozen protocol digest is:</p>
+<p><code>e103fe97ce90be412e2ed82b35e94f463a898b868e4d95b85cc74b230e60e052</code></p>
+<pre><code class="language-bash">.venv/bin/python deliverables/portfoliorl-f3/scripts/audit.py
+.venv/bin/python deliverables/portfoliorl-f3/scripts/figures.py
+.venv/bin/python deliverables/portfoliorl-f3/scripts/build_report.py
+.venv/bin/python -m unittest discover -s tests -q
+</code></pre>
+<p>The deliverable manifest records output hashes. The figure inventory includes archive provenance and source digests. The F3 integrity comparison hashes the protected inputs and ledgers and does not change them. The Bitcoin reserve stays sealed, and historical ETF results and ledgers are retained.</p></section><section class="sheet"><h2>Appendix A. Audited cumulative workload</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>New trajectories</th>
+<th>Continued</th>
+<th>Train decisions</th>
+<th>Optimizer calls</th>
+<th>Eval paths</th>
+<th>Eval decisions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td>12</td>
+<td>0</td>
+<td>451,584</td>
+<td>35,280</td>
+<td>105</td>
+<td>86,865</td>
+</tr>
+<tr>
+<td>V2</td>
+<td>36</td>
+<td>0</td>
+<td>1,806,336</td>
+<td>141,120</td>
+<td>279</td>
+<td>163,959</td>
+</tr>
+<tr>
+<td>V3</td>
+<td>69</td>
+<td>0</td>
+<td>2,558,976</td>
+<td>199,920</td>
+<td>279</td>
+<td>163,959</td>
+</tr>
+<tr>
+<td>V4</td>
+<td>198</td>
+<td>0</td>
+<td>23,933,952</td>
+<td>2,216,552</td>
+<td>2,007</td>
+<td>1,179,447</td>
+</tr>
+<tr>
+<td>V5</td>
+<td>12</td>
+<td>9</td>
+<td>2,323,968</td>
+<td>181,560</td>
+<td>135</td>
+<td>79,335</td>
+</tr>
+<tr>
+<td>V6</td>
+<td>78</td>
+<td>0</td>
+<td>7,827,456</td>
+<td>611,520</td>
+<td>882</td>
+<td>516,816</td>
+</tr>
+<tr>
+<td>V7</td>
+<td>60</td>
+<td>0</td>
+<td>7,375,872</td>
+<td>576,240</td>
+<td>747</td>
+<td>438,987</td>
+</tr>
+<tr>
+<td>V8</td>
+<td>99</td>
+<td>0</td>
+<td>12,644,352</td>
+<td>8,934,912</td>
+<td>1,143</td>
+<td>668,691</td>
+</tr>
+<tr>
+<td>V9</td>
+<td>42</td>
+<td>0</td>
+<td>5,569,536</td>
+<td>2,609,424</td>
+<td>513</td>
+<td>301,473</td>
+</tr>
+<tr>
+<td>V10</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>720</td>
+<td>423,120</td>
+</tr>
+<tr>
+<td>V11</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>48</td>
+<td>10,992</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>606</td>
+<td>9</td>
+<td>64,492,032</td>
+<td>15,506,528</td>
+<td>6,858</td>
+<td>4,033,644</td>
+</tr>
+</tbody>
+</table>
+<p>The audit groups registered checkpoints by configuration, seed and fold and retains the greatest reached training budget. For V1–V3 it reads actual saved decisions and completed epochs from the PPO ZIP metadata and converts epochs to minibatch optimizer calls using the saved rollout and batch sizes. For V4 onward it uses registered optimizer counters. V4 Control re-executed earlier baselines and is counted as real training work; later direct reuse of those checkpoints contributes zero. V5's nine PPO extensions contribute only their increments beyond 250,880. V6's supplemental parameter-matched runs are included. V10 and V11 use frozen policies and add no training.</p>
+<p>The workload excludes diagnostic branch optimizations, speculative or failed attempts without registered financial checkpoints, predictor fitting, offline balance comparisons, live paper activity, and all Bitcoin experiments. Evaluation accounting uses unique physical archive paths for primary registered candidate, ensemble and benchmark panels, and adds the independent V1 and V11 evaluations once. It excludes exploratory replays and neutrality, lag, shuffle and other post-hoc diagnostics. It does not count copied downstream benchmark metrics as new evaluations. Source paths and counts are exported for inspection. Optimizer calls across algorithms capture different computations; they are not a compute-matched measure. A daily evaluation decision counts a recorded portfolio row under a specific scenario, not an independent market sample.</p>
+<p><img alt="Cumulative registered training decisions" src="figures/08-cumulative-registered-training-decisions.svg" /></p>
+<p><em>Figure 8. Cumulative registered training decisions. See the <a href="figure-inventory.json">figure provenance inventory</a>.</em></p></section><section class="sheet"><h2>Appendix B. Implementation provenance and references</h2>
+<ul>
+<li>Dataset partitions and registered corporate-action handling. <a href="../../runs/etf/dataset.json">ETF dataset manifest</a> · <a href="../../cryptorl/etf/data.py">ETF data code</a></li>
+<li>Fold ranges, seeds, selected reward and promotion values. <a href="../../portfoliorl/v2/protocol.py">Chronological protocol</a></li>
+<li>Network and optimizer settings. <a href="../../portfoliorl/v8/training.py">TQC training code</a> · <a href="../../runs/etf_v8/development/runs/TQC-base-buffer100k/seed42-2019-21/settings.json">Selected configuration</a></li>
+<li>Locked evaluation inventory and accounting. <a href="../../runs/etf_v11/independent/frozen-protocol.json">V11 protocol</a> · <a href="../../cryptorl/etf/evaluate.py">Evaluator</a></li>
+<li>Experiment records. <a href="source-data/training-ledger.csv">Training ledger</a> · <a href="source-data/evaluation-ledger.csv">Evaluation ledger</a> · <a href="figure-inventory.json">Figure provenance</a></li>
+</ul>
+<h3>References</h3>
+<ol>
+<li>Sutton, R. S. and Barto, A. G. <em>Reinforcement Learning: An Introduction</em>, second ed., MIT Press, 2018. <a href="https://mitpress.ublish.com/book/reinforcement-learning-an-introduction-2">Publisher</a></li>
+<li>Schulman, J., Wolski, F., Dhariwal, P., Radford, A. and Klimov, O. <em>Proximal Policy Optimization Algorithms</em>, 2017. <a href="https://arxiv.org/abs/1707.06347">arXiv:1707.06347</a></li>
+<li>Haarnoja, T., Zhou, A., Abbeel, P. and Levine, S. <em>Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor</em>, ICML, 2018. <a href="https://proceedings.mlr.press/v80/haarnoja18b.html">PMLR 80</a></li>
+<li>Fujimoto, S., van Hoof, H. and Meger, D. <em>Addressing Function Approximation Error in Actor-Critic Methods</em>, ICML, 2018. <a href="https://arxiv.org/abs/1802.09477">arXiv:1802.09477</a></li>
+<li>Kuznetsov, A., Shvechikov, P., Grishin, A. and Vetrov, D. <em>Controlling Overestimation Bias with Truncated Mixture of Continuous Distributional Quantile Critics</em>, ICML, 2020. <a href="https://proceedings.mlr.press/v119/kuznetsov20a.html">PMLR 119</a></li>
+<li>Sharpe, W. F. <em>The Sharpe Ratio</em>, Journal of Portfolio Management, 1994. <a href="https://web.stanford.edu/~wfsharpe/art/sr/sr.htm">Author's reprint</a></li>
+<li>Raffin, A. et al. <em>Stable-Baselines3: Reliable Reinforcement Learning Implementations</em>, JMLR 22(268), 2021. <a href="https://jmlr.org/papers/v22/20-1364.html">JMLR</a></li>
+<li>Project software. <a href="https://sb3-contrib.readthedocs.io/en/master/modules/tqc.html">sb3-contrib TQC documentation</a> · <a href="https://docs.streamlit.io/">Streamlit documentation</a> · <a href="https://matplotlib.org/stable/">Matplotlib documentation</a> · <a href="../../docs/final-environment.txt">Project package inventory</a></li>
+<li>Circular moving-block sampling, as a methodological reference. <a href="https://arch.readthedocs.io/en/latest/bootstrap/generated/arch.bootstrap.CircularBlockBootstrap.html">ARCH bootstrap documentation</a></li>
+</ol></section></body></html>

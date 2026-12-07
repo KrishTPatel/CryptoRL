@@ -1,0 +1,23 @@
+{
+  "phase": "F1\u2013F2",
+  "relocations": [],
+  "copies_of_large_artifacts": [],
+  "added": {
+    "portfoliorl/application": "Locked models, isolated paper scheduler and read-only V11 replay service",
+    "dashboard/final_replay.py": "Offline presentation and V11 benchmark views",
+    "runs/etf_final": "Local TQC accounts, quote cache, logs and verification",
+    "docs/screenshots/final": "Actual browser captures"
+  },
+  "extensions": [
+    "dashboard/terminal.py",
+    "scripts/run_app.py",
+    "README.md"
+  ],
+  "compatibility": [
+    "Existing original PPO ledgers and registry under runs/etf",
+    "Existing research reports and checkpoints under runs/etf_v*",
+    "scripts/run_app.py --replay-only remains an alias for offline mode",
+    "Existing Bitcoin archive and compatibility paths"
+  ],
+  "V11_sha256": "e103fe97ce90be412e2ed82b35e94f463a898b868e4d95b85cc74b230e60e052"
+}

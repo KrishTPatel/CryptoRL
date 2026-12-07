@@ -86,6 +86,6 @@ class CryptoTradingEnv(gym.Env):
 
 
 if __name__ == "__main__":
-    from live_prices import show_live_prices
+    from old_versions.bitcoin.shared.live_prices import show_live_prices
 
     show_live_prices()

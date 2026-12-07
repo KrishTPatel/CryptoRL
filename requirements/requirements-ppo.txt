@@ -1,0 +1,4 @@
+-r requirements.txt
+stable-baselines3==2.9.2
+
+tensorboard>=2.20,<3

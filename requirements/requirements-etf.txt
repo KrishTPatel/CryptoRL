@@ -1,0 +1,2 @@
+-r requirements-terminal.txt
+exchange-calendars==4.13.4

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "market": "Kraken spot BTC/USD",
+  "interval": "1h",
+  "source": {
+    "file": "2022-10-to-2026-10.csv",
+    "sha256": "279b4f9a2bd2e75f6fa4046d896f16a354deba1b194c445cfd38e410c7cdc75a",
+    "rows": 35043
+  },
+  "target_percent": {
+    "train": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "cut_rule": "Observed rows, cumulative floors at 70% and 85%",
+  "partitions": {
+    "train": {
+      "file": "train.csv",
+      "rows": 24530,
+      "start_utc_inclusive": "2022-10-01T00:00:00+00:00",
+      "end_utc_exclusive": "2025-07-19T17:00:00+00:00",
+      "last_candle_utc": "2025-07-19T16:00:00+00:00",
+      "missing_hours": 15,
+      "sha256": "536a20505d05f1985fa46c2816a1423d43e847a2f65df2ac602905f6512372ce"
+    },
+    "validation": {
+      "file": "validation.csv",
+      "rows": 5256,
+      "start_utc_inclusive": "2025-07-19T17:00:00+00:00",
+      "end_utc_exclusive": "2026-02-23T23:00:00+00:00",
+      "last_candle_utc": "2026-02-23T22:00:00+00:00",
+      "missing_hours": 6,
+      "sha256": "32c415ec08b75d01c36f568eff85fbc40496eaae74205103191ec6434b0fff97"
+    },
+    "test": {
+      "file": "test.csv",
+      "rows": 5257,
+      "start_utc_inclusive": "2026-02-23T23:00:00+00:00",
+      "end_utc_exclusive": "2026-10-01T00:00:00+00:00",
+      "last_candle_utc": "2026-09-30T23:00:00+00:00",
+      "missing_hours": 0,
+      "sha256": "6396b5bd7644c311607c823c1b355455aa6dcd9d12468490da02e4d232c3e268"
+    }
+  }
+}

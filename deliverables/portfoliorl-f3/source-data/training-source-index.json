@@ -1,0 +1,15 @@
+[
+  "runs/etf/development/results.json",
+  "runs/etf_v11/independent/financial-results.json",
+  "runs/etf_v2/development/results.json",
+  "runs/etf_v3/development/results.json",
+  "runs/etf_v4/development/screening.json",
+  "runs/etf_v4/development/stage-a.json",
+  "runs/etf_v5/development/track-a/results.json",
+  "runs/etf_v5/development/track-b/results.json",
+  "runs/etf_v6/development/parameter-matches.json",
+  "runs/etf_v6/development/results.json",
+  "runs/etf_v7/development/results.json",
+  "runs/etf_v8/development/results.json",
+  "runs/etf_v9/development/results.json"
+]

@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Technical Specification</title><style>
+@page {size: A4; margin: 16mm 17mm 17mm}
+body{font:10pt/1.36 'Helvetica Neue',Arial,sans-serif;color:#18283a;margin:0}
+.sheet:not(:last-child){break-after:page}
+h1{font-size:31pt;line-height:1.12;margin:.4em 0 .9em;color:#193756}
+h2{font-size:18pt;border-bottom:1px solid #bad3d1;padding-bottom:5pt;margin:0 0 10pt}
+h3{font-size:12pt;margin:12pt 0 4pt}
+p{margin:0 0 6.5pt}
+a{color:#175787;text-decoration:none}
+img{display:block;max-width:100%;max-height:68mm;margin:7pt auto 3pt}
+img[alt="TQC allocation history"],img[alt="Eleven versions of PortfolioRL research"]{max-height:78mm}
+.sheet:first-child h1{max-width:153mm;margin-top:25mm}
+table{width:100%;border-collapse:collapse;margin:6pt 0 9pt;font-size:8.25pt;line-height:1.23}
+th,td{padding:3.2pt 4pt;text-align:left;border-bottom:1px solid #d1dce5}
+th{background:#eaf2f6;color:#16334e}
+tr:nth-child(even){background:#f7f9fb}
+ul,ol{padding-left:17pt}
+pre{background:#eef3f7;padding:7pt}
+code{font-size:8.5pt;word-break:break-word}
+em{color:#43566b;font-size:9pt}
+</style></head><body><section class="sheet"><h1>PortfolioRL technical specification</h1>
+<p><strong>Selected configuration:</strong> V8 TQC100k, seeds 42, 123 and 456; 100,352 environment decisions per policy; 100,000-transition replay buffer.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Verified specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation and action</td>
+<td>50 inputs: 4 × 10 standardized market features + 10 native portfolio fields; six bounded actor signals</td>
+</tr>
+<tr>
+<td>Actor</td>
+<td>50 → 64 → 64, tanh, separate six-dimensional mean and log-standard-deviation heads; 8,204 parameters</td>
+</tr>
+<tr>
+<td>Critics</td>
+<td>Two 56 → 64 → 64 → 15 tanh quantile networks; 17,566 parameters together</td>
+</tr>
+<tr>
+<td>Target copies</td>
+<td>17,566 copied weights; 30 pooled quantiles, drop upper four</td>
+</tr>
+<tr>
+<td>Trainable parameters</td>
+<td>25,770 online network weights plus separately optimized log temperature</td>
+</tr>
+<tr>
+<td>Optimization</td>
+<td>Adam 0.0003, β=(0.9,0.999), ε=10⁻⁸; γ=0.995, Polyak τ=0.005</td>
+</tr>
+<tr>
+<td>Update schedule</td>
+<td>Learning starts at 2,048 decisions; batch 128; one cycle per four decisions, 24,576 cycles; target update every cycle</td>
+</tr>
+<tr>
+<td>Entropy</td>
+<td>Automatic coefficient initialized at 0.1; target entropy −6</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>SPY, QQQ, TLT, GLD and USD; $10,000; fractional long-only; prior close then next open; 2.5 bp fees + 2.5 bp slippage</td>
+</tr>
+<tr>
+<td>Reward</td>
+<td>100 ln(E′/E) − 0.1152814100828903 × gross turnover; zero extra drawdown or relative-market penalty</td>
+</tr>
+<tr>
+<td>Training data</td>
+<td>Original ETF source window January 4, 2010–December 31, 2018 for the selected fold; training-only moments</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>January 2–November 30, 2026; 229 XNYS sessions; 48 registered paths including all three cost scenarios</td>
+</tr>
+<tr>
+<td>Stack and hardware evidence</td>
+<td>Python 3.14.7 / arm64 finalization host; CPU training recorded by V8; Stable-Baselines3 and sb3-contrib 2.9.2, NumPy/Pandas, PyTorch, Gymnasium, exchange-calendars, Streamlit and Plotly. Exact training CPU SKU is unrecorded.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Action.</strong> Simplex projection produces target weights from the first five outputs. Intensity is the positive part of the sixth; zero is exact Hold. The deterministic policy uses the tanh-squashed actor mean. Only the actor is required for inference.</p>
+<p><strong>Result.</strong> Mean final equity $10,932.89, 9.33% net, 0.670 Sharpe, 11.73% maximum drawdown and 8.31% net at double costs. The result and recommendation use cohort means. The 95% paired Sharpe interval versus PPO250 includes zero.</p>
+<p>The <a href="../../runs/etf_v11/independent/frozen-protocol.json">locked protocol and inventory</a> contain every checkpoint and normalizer hash. <a href="README.md">Reproduction scripts</a> regenerate reports and figures from saved artifacts without reopening the consumed reserve.</p></section></body></html>

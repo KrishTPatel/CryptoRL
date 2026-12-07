@@ -1,0 +1,51 @@
+index,name,definition,units_before_normalization,lookback,normalization,financial_purpose
+1,SPY return1,C[t]/C[t-1]-1,return fraction,1 session,Frozen per-field training z-score with population SD,Immediate price move
+2,SPY return5,C[t]/C[t-5]-1,return fraction,5 sessions,Frozen per-field training z-score with population SD,Weekly-scale momentum
+3,SPY return20,C[t]/C[t-20]-1,return fraction,20 sessions,Frozen per-field training z-score with population SD,Monthly-scale momentum
+4,SPY return60,C[t]/C[t-60]-1,return fraction,60 sessions,Frozen per-field training z-score with population SD,Medium-term trend
+5,SPY sma20,C[t]/mean(trailing 20 closes)-1,return fraction,20 closes,Frozen per-field training z-score with population SD,Price versus trailing mean
+6,SPY rsi14,mean(positive close changes)/mean(abs(close changes)); 0.5 if flat,0–1 ratio,14 changes,Frozen per-field training z-score with population SD,Upward share of movement
+7,SPY macd_hist,(bounded EMA12 - bounded EMA26 - bounded EMA9 of MACD)/C[t],price fraction,"174 closes, five spans per EMA",Frozen per-field training z-score with population SD,Trend acceleration
+8,SPY vol20,sample standard deviation of trailing 20 close-to-close returns,daily return fraction,20 returns,Frozen per-field training z-score with population SD,Realized volatility
+9,SPY rel_volume20,volume[t]/mean(volume[t-19:t])-1,volume ratio minus one,20 sessions including current,Frozen per-field training z-score with population SD,Relative trading activity
+10,SPY relative_strength20,ETF return20 minus mean return20 of four ETFs,return fraction,20 sessions,Frozen per-field training z-score with population SD,Cross-asset momentum
+11,QQQ return1,C[t]/C[t-1]-1,return fraction,1 session,Frozen per-field training z-score with population SD,Immediate price move
+12,QQQ return5,C[t]/C[t-5]-1,return fraction,5 sessions,Frozen per-field training z-score with population SD,Weekly-scale momentum
+13,QQQ return20,C[t]/C[t-20]-1,return fraction,20 sessions,Frozen per-field training z-score with population SD,Monthly-scale momentum
+14,QQQ return60,C[t]/C[t-60]-1,return fraction,60 sessions,Frozen per-field training z-score with population SD,Medium-term trend
+15,QQQ sma20,C[t]/mean(trailing 20 closes)-1,return fraction,20 closes,Frozen per-field training z-score with population SD,Price versus trailing mean
+16,QQQ rsi14,mean(positive close changes)/mean(abs(close changes)); 0.5 if flat,0–1 ratio,14 changes,Frozen per-field training z-score with population SD,Upward share of movement
+17,QQQ macd_hist,(bounded EMA12 - bounded EMA26 - bounded EMA9 of MACD)/C[t],price fraction,"174 closes, five spans per EMA",Frozen per-field training z-score with population SD,Trend acceleration
+18,QQQ vol20,sample standard deviation of trailing 20 close-to-close returns,daily return fraction,20 returns,Frozen per-field training z-score with population SD,Realized volatility
+19,QQQ rel_volume20,volume[t]/mean(volume[t-19:t])-1,volume ratio minus one,20 sessions including current,Frozen per-field training z-score with population SD,Relative trading activity
+20,QQQ relative_strength20,ETF return20 minus mean return20 of four ETFs,return fraction,20 sessions,Frozen per-field training z-score with population SD,Cross-asset momentum
+21,TLT return1,C[t]/C[t-1]-1,return fraction,1 session,Frozen per-field training z-score with population SD,Immediate price move
+22,TLT return5,C[t]/C[t-5]-1,return fraction,5 sessions,Frozen per-field training z-score with population SD,Weekly-scale momentum
+23,TLT return20,C[t]/C[t-20]-1,return fraction,20 sessions,Frozen per-field training z-score with population SD,Monthly-scale momentum
+24,TLT return60,C[t]/C[t-60]-1,return fraction,60 sessions,Frozen per-field training z-score with population SD,Medium-term trend
+25,TLT sma20,C[t]/mean(trailing 20 closes)-1,return fraction,20 closes,Frozen per-field training z-score with population SD,Price versus trailing mean
+26,TLT rsi14,mean(positive close changes)/mean(abs(close changes)); 0.5 if flat,0–1 ratio,14 changes,Frozen per-field training z-score with population SD,Upward share of movement
+27,TLT macd_hist,(bounded EMA12 - bounded EMA26 - bounded EMA9 of MACD)/C[t],price fraction,"174 closes, five spans per EMA",Frozen per-field training z-score with population SD,Trend acceleration
+28,TLT vol20,sample standard deviation of trailing 20 close-to-close returns,daily return fraction,20 returns,Frozen per-field training z-score with population SD,Realized volatility
+29,TLT rel_volume20,volume[t]/mean(volume[t-19:t])-1,volume ratio minus one,20 sessions including current,Frozen per-field training z-score with population SD,Relative trading activity
+30,TLT relative_strength20,ETF return20 minus mean return20 of four ETFs,return fraction,20 sessions,Frozen per-field training z-score with population SD,Cross-asset momentum
+31,GLD return1,C[t]/C[t-1]-1,return fraction,1 session,Frozen per-field training z-score with population SD,Immediate price move
+32,GLD return5,C[t]/C[t-5]-1,return fraction,5 sessions,Frozen per-field training z-score with population SD,Weekly-scale momentum
+33,GLD return20,C[t]/C[t-20]-1,return fraction,20 sessions,Frozen per-field training z-score with population SD,Monthly-scale momentum
+34,GLD return60,C[t]/C[t-60]-1,return fraction,60 sessions,Frozen per-field training z-score with population SD,Medium-term trend
+35,GLD sma20,C[t]/mean(trailing 20 closes)-1,return fraction,20 closes,Frozen per-field training z-score with population SD,Price versus trailing mean
+36,GLD rsi14,mean(positive close changes)/mean(abs(close changes)); 0.5 if flat,0–1 ratio,14 changes,Frozen per-field training z-score with population SD,Upward share of movement
+37,GLD macd_hist,(bounded EMA12 - bounded EMA26 - bounded EMA9 of MACD)/C[t],price fraction,"174 closes, five spans per EMA",Frozen per-field training z-score with population SD,Trend acceleration
+38,GLD vol20,sample standard deviation of trailing 20 close-to-close returns,daily return fraction,20 returns,Frozen per-field training z-score with population SD,Realized volatility
+39,GLD rel_volume20,volume[t]/mean(volume[t-19:t])-1,volume ratio minus one,20 sessions including current,Frozen per-field training z-score with population SD,Relative trading activity
+40,GLD relative_strength20,ETF return20 minus mean return20 of four ETFs,return fraction,20 sessions,Frozen per-field training z-score with population SD,Cross-asset momentum
+41,SPY weight,SPY marked holdings / equity,fraction,completed close,None beyond the stated feature definition,Current inventory
+42,QQQ weight,QQQ marked holdings / equity,fraction,completed close,None beyond the stated feature definition,Current inventory
+43,TLT weight,TLT marked holdings / equity,fraction,completed close,None beyond the stated feature definition,Current inventory
+44,GLD weight,GLD marked holdings / equity,fraction,completed close,None beyond the stated feature definition,Current inventory
+45,Cash weight,cash/equity,fraction,current,None beyond the stated feature definition,Buying capacity
+46,Log equity growth,ln(equity/10000),log ratio,episode since inception,None beyond the stated feature definition,Progress from initial cash
+47,Drawdown,1-equity/running peak,fraction,episode running peak,None beyond the stated feature definition,Risk relative to past high
+48,Recent turnover,0.9 prior state + 0.1 current gross turnover,fraction,recursive,None beyond the stated feature definition,Recent trade activity
+49,Recent cost,0.9 prior state + 0.1 current costs/pretrade equity,fraction,recursive,None beyond the stated feature definition,Recent cost drag
+50,Trade age,"min(sessions since most recent trade,252)/252",ratio,capped 252,None beyond the stated feature definition,Elapsed time without execution
